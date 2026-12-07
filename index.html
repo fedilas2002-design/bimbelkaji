@@ -1,0 +1,3383 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bimbel Kawan Mengaji — Pencatatan Setoran Al-Qur'an & Administrasi</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Ikon FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Huruf Google: Inter & Amiri -->
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            arabic: ['Amiri', 'serif'],
+          },
+          colors: {
+            zamrud: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+              950: '#022c22'
+            },
+            krem: {
+              50: '#fdfcf8',
+              100: '#faf6ec',
+              200: '#f3ebd4'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #faf6ec; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #area-cetak, #area-cetak * {
+        visibility: visible;
+      }
+      #area-cetak {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+      }
+      .sembunyi-saat-cetak {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-krem-50 text-slate-800 antialiased selection:bg-zamrud-200 selection:text-zamrud-950">
+
+  <!-- Wadah Pemberitahuan Melayang -->
+  <div id="wadah-notifikasi" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Kotak Dialog Konfirmasi -->
+  <div id="modal-konfirmasi" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-krem-200 transform transition-all">
+      <div class="flex items-center gap-3 text-amber-600 mb-3">
+        <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+        </div>
+        <h3 id="judul-konfirmasi" class="text-lg font-bold text-slate-800">Konfirmasi Tindakan</h3>
+      </div>
+      <p id="pesan-konfirmasi" class="text-sm text-slate-600 mb-6 leading-relaxed">Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
+      <div class="flex justify-end gap-3">
+        <button id="tombol-batal-konfirmasi" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+        <button id="tombol-setuju-konfirmasi" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kerangka Utama Aplikasi -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    
+    <!-- Bilah Atas Layar Ponsel -->
+    <header class="lg:hidden bg-zamrud-800 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-md">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-amber-300">
+          <i class="fa-solid fa-book-quran text-lg"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-base leading-tight">Bimbel Kawan Mengaji</h1>
+          <p class="text-[11px] text-zamrud-200">Pencatatan Setoran & Administrasi</p>
+        </div>
+      </div>
+      <button id="tombol-menu-ponsel" class="p-2 rounded-xl bg-zamrud-700/80 hover:bg-zamrud-700 text-white focus:outline-none" aria-label="Buka Menu">
+        <i class="fa-solid fa-bars text-lg"></i>
+      </button>
+    </header>
+
+    <!-- Bilah Samping Navigasi -->
+    <aside id="bilah-samping" class="fixed inset-y-0 left-0 z-40 w-72 bg-zamrud-900 text-white transform -translate-x-full lg:translate-x-0 lg:static lg:inset-auto transition-transform duration-200 ease-in-out flex flex-col shadow-xl">
+      <!-- Identitas Aplikasi -->
+      <div class="p-6 border-b border-zamrud-800/80 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-zamrud-950 shadow-lg shrink-0">
+            <i class="fa-solid fa-book-quran text-xl"></i>
+          </div>
+          <div>
+            <h1 class="font-bold text-lg tracking-tight text-white leading-snug">Bimbel Kawan Mengaji</h1>
+            <p class="text-xs text-zamrud-300 font-medium">Sistem Setoran & Iuran</p>
+          </div>
+        </div>
+        <button id="tombol-tutup-bilah" class="lg:hidden text-zamrud-300 hover:text-white p-1.5" aria-label="Tutup Menu">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <!-- Daftar Menu Navigasi -->
+      <nav class="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto">
+        <button onclick="bukaHalaman('beranda')" data-menu="beranda" class="tombol-navigasi w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all bg-zamrud-800 text-white shadow-sm">
+          <i class="fa-solid fa-house-chimney w-5 text-center text-amber-400"></i>
+          <span>Beranda & Ringkasan</span>
+        </button>
+        <button onclick="bukaHalaman('santri')" data-menu="santri" class="tombol-navigasi w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-zamrud-100 hover:bg-zamrud-800/60 hover:text-white transition-all">
+          <i class="fa-solid fa-users w-5 text-center text-zamrud-300"></i>
+          <span>Data Santri</span>
+        </button>
+        <button onclick="bukaHalaman('absensi')" data-menu="absensi" class="tombol-navigasi w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-zamrud-100 hover:bg-zamrud-800/60 hover:text-white transition-all">
+          <i class="fa-solid fa-clipboard-user w-5 text-center text-zamrud-300"></i>
+          <span>Absensi Harian</span>
+        </button>
+        <button onclick="bukaHalaman('setoran')" data-menu="setoran" class="tombol-navigasi w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-zamrud-100 hover:bg-zamrud-800/60 hover:text-white transition-all">
+          <i class="fa-solid fa-book-open-reader w-5 text-center text-amber-300"></i>
+          <span>Setoran & Penilaian</span>
+        </button>
+        <button onclick="bukaHalaman('iuran')" data-menu="iuran" class="tombol-navigasi w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-zamrud-100 hover:bg-zamrud-800/60 hover:text-white transition-all">
+          <i class="fa-solid fa-wallet w-5 text-center text-zamrud-300"></i>
+          <span>Pembayaran Iuran</span>
+        </button>
+        <button onclick="bukaHalaman('laporan')" data-menu="laporan" class="tombol-navigasi w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-zamrud-100 hover:bg-zamrud-800/60 hover:text-white transition-all">
+          <i class="fa-solid fa-file-lines w-5 text-center text-zamrud-300"></i>
+          <span>Laporan & Kirim WA</span>
+        </button>
+        <button onclick="bukaHalaman('pengaturan')" data-menu="pengaturan" class="tombol-navigasi w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-zamrud-100 hover:bg-zamrud-800/60 hover:text-white transition-all">
+          <i class="fa-solid fa-sliders w-5 text-center text-zamrud-300"></i>
+          <span>Data Pengajar & Program</span>
+        </button>
+      </nav>
+
+      <!-- Kutipan Hadis di Bawah Bilah Samping -->
+      <div class="p-4 m-3 rounded-2xl bg-zamrud-950/60 border border-zamrud-800/70">
+        <p class="font-arabic text-center text-amber-300 text-base mb-1">خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ</p>
+        <p class="text-[11px] text-zamrud-200/80 text-center leading-snug">"Sebaik-baik kalian adalah yang belajar Al-Qur'an dan mengajarkannya."</p>
+      </div>
+    </aside>
+
+    <!-- Lapisan Gelap Belakang Menu Ponsel -->
+    <div id="latar-bilah-ponsel" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+
+    <!-- Area Konten Utama -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+
+      <!-- =========================================================
+           HALAMAN 1: BERANDA & RINGKASAN
+      ========================================================= -->
+      <section id="halaman-beranda" class="bagian-halaman space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-krem-200">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-zamrud-50 text-zamrud-700 border border-zamrud-200 mb-2">
+              <i class="fa-solid fa-mosque"></i> Assalamu'alaikum Warahmatullahi Wabarakatuh
+            </span>
+            <h2 class="text-2xl font-bold text-slate-800">Beranda & Ringkasan Bimbel Kawan Mengaji</h2>
+            <p class="text-sm text-slate-500 mt-0.5" id="tampilan-tanggal-beranda">Memuat tanggal hari ini...</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="cadangkanDataJSON()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-zamrud-600 hover:bg-zamrud-700 text-white shadow-sm transition">
+              <i class="fa-solid fa-download"></i> Cadangkan Data (JSON)
+            </button>
+            <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-krem-100 hover:bg-krem-200 text-slate-700 border border-krem-200 cursor-pointer transition">
+              <i class="fa-solid fa-upload"></i> Pulihkan Data (JSON)
+              <input type="file" id="input-pulihkan-json" accept=".json" class="hidden" onchange="pulihkanDataJSON(event)" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Papan Informasi Data Contoh -->
+        <div id="papan-data-contoh" class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <i class="fa-solid fa-circle-info text-amber-600 text-lg mt-0.5"></i>
+            <div>
+              <h4 class="text-sm font-semibold text-amber-900">Mode Simulasi Data Contoh Aktif</h4>
+              <p class="text-xs text-amber-800 mt-0.5">Aplikasi sudah dilengkapi data contoh santri, absensi, setoran, dan pembayaran iuran agar Anda dapat langsung mencoba fitur Ubah, Hapus, Cetak Laporan, dan Kirim WhatsApp.</p>
+            </div>
+          </div>
+          <button onclick="konfirmasiAturUlangData()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white shrink-0 shadow-sm transition">
+            <i class="fa-solid fa-rotate-left mr-1"></i> Atur Ulang Data Contoh
+          </button>
+        </div>
+
+        <!-- Kartu Statistik Ringkas -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Jumlah Total Santri Aktif -->
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-krem-200">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Santri Aktif</span>
+              <div class="w-10 h-10 rounded-xl bg-zamrud-50 text-zamrud-600 flex items-center justify-center">
+                <i class="fa-solid fa-users text-lg"></i>
+              </div>
+            </div>
+            <div class="text-3xl font-bold text-slate-800" id="statistik-total-santri">0</div>
+            <div class="mt-2 pt-2 border-t border-slate-100 flex flex-wrap gap-1.5 text-[11px] font-medium" id="statistik-rincian-santri"></div>
+          </div>
+
+          <!-- Kehadiran Hari Ini -->
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-krem-200">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Kehadiran Hari Ini</span>
+              <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+                <i class="fa-solid fa-clipboard-check text-lg"></i>
+              </div>
+            </div>
+            <div class="text-3xl font-bold text-slate-800" id="statistik-hadir-hari-ini">0</div>
+            <p class="text-xs text-slate-500 mt-2" id="statistik-rincian-absensi">Hadir: 0 | Izin: 0 | Sakit: 0</p>
+          </div>
+
+          <!-- Setoran Hari Ini -->
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-krem-200">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Setoran Hari Ini</span>
+              <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                <i class="fa-solid fa-book-quran text-lg"></i>
+              </div>
+            </div>
+            <div class="text-3xl font-bold text-slate-800" id="statistik-setoran-hari-ini">0</div>
+            <p class="text-xs text-slate-500 mt-2" id="statistik-rincian-setoran">Iqro: 0 | Tahsin: 0 | Tahfiz: 0</p>
+          </div>
+
+          <!-- Pemasukan Iuran Bulan Ini -->
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-krem-200">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Iuran Bulan Ini</span>
+              <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">
+                <i class="fa-solid fa-coins text-lg"></i>
+              </div>
+            </div>
+            <div class="text-2xl font-bold text-zamrud-700" id="statistik-iuran-masuk">Rp 0</div>
+            <p class="text-xs text-rose-600 font-medium mt-2" id="statistik-iuran-tunggakan">Belum Lunas: Rp 0</p>
+          </div>
+        </div>
+
+        <!-- Akses Cepat & Riwayat Setoran Terbaru -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-krem-200 space-y-4">
+            <h3 class="font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-bolt text-amber-500"></i> Jalan Pintas Harian
+            </h3>
+            <div class="grid grid-cols-1 gap-2.5">
+              <button onclick="bukaHalaman('setoran')" class="flex items-center justify-between p-3.5 rounded-xl bg-zamrud-50 hover:bg-zamrud-100 text-zamrud-900 border border-zamrud-200/80 transition text-left">
+                <div class="flex items-center gap-3">
+                  <i class="fa-solid fa-book-open-reader text-zamrud-600 text-lg"></i>
+                  <div>
+                    <div class="text-sm font-semibold">Catat Setoran Mengaji</div>
+                    <div class="text-xs text-zamrud-700">Iqro 1-6, Tahsin, & Tahfiz Juz 1-30</div>
+                  </div>
+                </div>
+                <i class="fa-solid fa-chevron-right text-xs text-zamrud-600"></i>
+              </button>
+              <button onclick="bukaHalaman('absensi')" class="flex items-center justify-between p-3.5 rounded-xl bg-krem-50 hover:bg-krem-100 text-slate-800 border border-krem-200 transition text-left">
+                <div class="flex items-center gap-3">
+                  <i class="fa-solid fa-clipboard-user text-sky-600 text-lg"></i>
+                  <div>
+                    <div class="text-sm font-semibold">Catat Absensi Santri</div>
+                    <div class="text-xs text-slate-500">Hadir, Izin, atau Sakit</div>
+                  </div>
+                </div>
+                <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+              </button>
+              <button onclick="bukaHalaman('iuran')" class="flex items-center justify-between p-3.5 rounded-xl bg-krem-50 hover:bg-krem-100 text-slate-800 border border-krem-200 transition text-left">
+                <div class="flex items-center gap-3">
+                  <i class="fa-solid fa-money-bill-wave text-teal-600 text-lg"></i>
+                  <div>
+                    <div class="text-sm font-semibold">Catat Pembayaran Iuran</div>
+                    <div class="text-xs text-slate-500">Tunai atau Transfer Bank</div>
+                  </div>
+                </div>
+                <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+              </button>
+              <button onclick="bukaHalaman('laporan')" class="flex items-center justify-between p-3.5 rounded-xl bg-amber-50/80 hover:bg-amber-100/80 text-amber-950 border border-amber-200/80 transition text-left">
+                <div class="flex items-center gap-3">
+                  <i class="fa-brands fa-whatsapp text-zamrud-600 text-xl"></i>
+                  <div>
+                    <div class="text-sm font-semibold">Kirim Laporan ke Orang Tua</div>
+                    <div class="text-xs text-amber-800">Pesan otomatis via WhatsApp</div>
+                  </div>
+                </div>
+                <i class="fa-solid fa-chevron-right text-xs text-amber-600"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-krem-200">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-clock-rotate-left text-zamrud-600"></i> Riwayat Setoran Terbaru
+              </h3>
+              <button onclick="bukaHalaman('setoran')" class="text-xs font-semibold text-zamrud-600 hover:text-zamrud-700">Lihat Semua &rarr;</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase">
+                    <th class="py-2.5 px-3">Tanggal</th>
+                    <th class="py-2.5 px-3">Nama Santri</th>
+                    <th class="py-2.5 px-3">Program</th>
+                    <th class="py-2.5 px-3">Capaian Bacaan/Hafalan</th>
+                    <th class="py-2.5 px-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="tabel-setoran-terbaru-beranda" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           HALAMAN 2: DATA SANTRI
+      ========================================================= -->
+      <section id="halaman-santri" class="bagian-halaman hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">Data Santri</h2>
+          <p class="text-sm text-slate-500">Kelola identitas santri, kontak WhatsApp orang tua, pilihan program, jadwal, waktu belajar, dan pembimbing.</p>
+        </div>
+
+        <!-- Formulir Tambah / Ubah Data Santri -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-krem-200">
+          <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+            <h3 id="judul-form-santri" class="font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-user-plus text-zamrud-600"></i> Tambah Data Santri Baru
+            </h3>
+            <button type="button" id="tombol-batal-ubah-santri" onclick="aturUlangFormSantri()" class="hidden text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">
+              Batal Ubah
+            </button>
+          </div>
+          <form id="form-santri" onsubmit="simpanDataSantri(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <input type="hidden" id="santri-id" />
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">1. Nama Santri *</label>
+              <input type="text" id="santri-nama" required placeholder="Contoh: Muhammad Rayyan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-zamrud-500 focus:border-zamrud-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">2. Nama Orang Tua *</label>
+              <input type="text" id="santri-ortu" required placeholder="Contoh: Bapak Ahmad Fauzi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-zamrud-500 focus:border-zamrud-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">3. No. WA Orang Tua *</label>
+              <input type="text" id="santri-wa" required placeholder="Contoh: 081234567890" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-zamrud-500 focus:border-zamrud-500 outline-none" />
+              <span class="text-[11px] text-slate-400">Otomatis disesuaikan ke format 628... untuk WhatsApp</span>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">4. Pilihan Program *</label>
+              <select id="santri-program" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-zamrud-500 outline-none">
+                <option value="Iqro 1-6">Iqro 1-6</option>
+                <option value="Tahsin">Tahsin</option>
+                <option value="Tahfiz Juz 1-30">Tahfiz Juz 1-30</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">5. Jadwal Belajar *</label>
+              <select id="santri-jadwal" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-zamrud-500 outline-none"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">6. Waktu Belajar Pilihan *</label>
+              <select id="santri-waktu" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-zamrud-500 outline-none"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">7. Ustadz / Ustadzah Pembimbing *</label>
+              <select id="santri-ustadz" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-zamrud-500 outline-none"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">8. Tanggal Bergabung *</label>
+              <input type="date" id="santri-tgl-gabung" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-zamrud-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">9. Status Santri *</label>
+              <select id="santri-status" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-zamrud-500 outline-none">
+                <option value="Aktif">Aktif</option>
+                <option value="Lulus">Lulus</option>
+                <option value="Cuti">Cuti</option>
+                <option value="Nonaktif">Nonaktif</option>
+              </select>
+            </div>
+            <div class="md:col-span-2 lg:col-span-3 flex justify-end pt-2">
+              <button type="submit" id="tombol-simpan-santri" class="px-6 py-2.5 rounded-xl bg-zamrud-600 hover:bg-zamrud-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                <i class="fa-solid fa-save"></i> Simpan Data
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Penyaringan & Daftar Santri -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-krem-200 space-y-4">
+          <div class="flex flex-col md:flex-row gap-3 justify-between">
+            <div class="relative flex-1">
+              <i class="fa-solid fa-search absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+              <input type="text" id="cari-santri" oninput="tampilkanTabelSantri()" placeholder="Cari nama santri atau orang tua..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-zamrud-500 outline-none" />
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <select id="saring-santri-program" onchange="tampilkanTabelSantri()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="SEMUA">Semua Program</option>
+                <option value="Iqro 1-6">Iqro 1-6</option>
+                <option value="Tahsin">Tahsin</option>
+                <option value="Tahfiz Juz 1-30">Tahfiz Juz 1-30</option>
+              </select>
+              <select id="saring-santri-jadwal" onchange="tampilkanTabelSantri()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="SEMUA">Semua Jadwal</option>
+              </select>
+              <select id="saring-santri-status" onchange="tampilkanTabelSantri()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="SEMUA">Semua Status</option>
+                <option value="Aktif">Aktif</option>
+                <option value="Lulus">Lulus</option>
+                <option value="Cuti">Cuti</option>
+                <option value="Nonaktif">Nonaktif</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-krem-100 border-y border-krem-200 text-xs font-semibold text-slate-600 uppercase">
+                  <th class="py-3 px-3">Nama Santri</th>
+                  <th class="py-3 px-3">Orang Tua & No. WA</th>
+                  <th class="py-3 px-3">Program</th>
+                  <th class="py-3 px-3">Jadwal & Waktu</th>
+                  <th class="py-3 px-3">Pembimbing</th>
+                  <th class="py-3 px-3">Bergabung</th>
+                  <th class="py-3 px-3">Status</th>
+                  <th class="py-3 px-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tabel-santri-isi" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           HALAMAN 3: ABSENSI HARIAN
+      ========================================================= -->
+      <section id="halaman-absensi" class="bagian-halaman hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">Absensi Harian Santri</h2>
+          <p class="text-sm text-slate-500">Catat kehadiran santri secara massal per jadwal maupun satuan. Semua riwayat absensi dapat diubah atau dihapus.</p>
+        </div>
+
+        <!-- Formulir Absensi Massal & Satuan -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-krem-200 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <h3 class="font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-clipboard-check text-zamrud-600"></i> Pencatatan Absensi Harian
+            </h3>
+            <span class="text-xs text-slate-500">Tersedia pencatatan massal per kelompok & satuan</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Absensi *</label>
+              <input type="date" id="absensi-tanggal" onchange="muatDaftarAbsensiMassal()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-zamrud-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Saring Data Jadwal</label>
+              <select id="absensi-saring-jadwal" onchange="muatDaftarAbsensiMassal()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-zamrud-500 outline-none">
+                <option value="SEMUA">Semua Jadwal</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Saring Data Waktu</label>
+              <select id="absensi-saring-waktu" onchange="muatDaftarAbsensiMassal()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-zamrud-500 outline-none">
+                <option value="SEMUA">Semua Waktu</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Ustadz / Ustadzah Pencatat *</label>
+              <select id="absensi-ustadz" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-zamrud-500 outline-none"></select>
+            </div>
+          </div>
+
+          <!-- Daftar Santri untuk Absen Massal -->
+          <div class="border border-krem-200 rounded-xl overflow-hidden">
+            <div class="bg-krem-100 px-4 py-2.5 border-b border-krem-200 flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-700">Daftar Santri Aktif Sesuai Penyaringan</span>
+              <button type="button" onclick="tandaiSemuaAbsensi('Hadir')" class="text-xs font-semibold text-zamrud-700 hover:underline">Tandai Semua Hadir</button>
+            </div>
+            <div id="wadah-absensi-massal" class="divide-y divide-slate-100 max-h-80 overflow-y-auto"></div>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="button" onclick="simpanAbsensiMassal()" class="px-6 py-2.5 rounded-xl bg-zamrud-600 hover:bg-zamrud-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+              <i class="fa-solid fa-check-double"></i> Simpan Absensi Kelompok
+            </button>
+          </div>
+        </div>
+
+        <!-- Input Absensi Satuan Cepat -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-krem-200 space-y-4">
+          <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+            <i class="fa-solid fa-user-check text-sky-600"></i> Pencatatan Absensi Satuan (Per Santri)
+          </h3>
+          <form onsubmit="simpanAbsensiSatuan(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+            <div class="lg:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Santri *</label>
+              <select id="satuan-absensi-santri" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal *</label>
+              <input type="date" id="satuan-absensi-tanggal" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan *</label>
+              <select id="satuan-absensi-ket" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold">
+                <option value="Hadir">Hadir</option>
+                <option value="Izin">Izin</option>
+                <option value="Sakit">Sakit</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Pencatat *</label>
+              <select id="satuan-absensi-ustadz" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm"></select>
+            </div>
+            <div>
+              <button type="submit" class="w-full py-2 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold transition">
+                Simpan Data
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Kotak Ubah Data Absensi -->
+        <div id="kotak-ubah-absensi" class="hidden bg-amber-50 border border-amber-300 p-5 rounded-2xl shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-amber-900 text-sm"><i class="fa-solid fa-pen-to-square mr-1"></i> Ubah Catatan Absensi</h4>
+            <button onclick="batalUbahAbsensi()" class="text-xs font-semibold text-amber-800 hover:underline">Batal</button>
+          </div>
+          <form onsubmit="perbaruiDataAbsensi(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+            <input type="hidden" id="ubah-absensi-id" />
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Santri</label>
+              <input type="text" id="ubah-absensi-nama" disabled class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-100 text-sm text-slate-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal</label>
+              <input type="date" id="ubah-absensi-tanggal" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Jadwal</label>
+              <select id="ubah-absensi-jadwal" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Waktu</label>
+              <select id="ubah-absensi-waktu" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Pencatat</label>
+              <select id="ubah-absensi-ustadz" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan</label>
+              <select id="ubah-absensi-ket" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold">
+                <option value="Hadir">Hadir</option>
+                <option value="Izin">Izin</option>
+                <option value="Sakit">Sakit</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2 lg:col-span-6 flex justify-end">
+              <button type="submit" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold">Perbarui Data</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Riwayat Absensi -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-krem-200 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h3 class="font-bold text-slate-800">Riwayat Absensi Tercatat</h3>
+            <div class="flex flex-wrap gap-2">
+              <input type="date" id="riwayat-absensi-tanggal" onchange="tampilkanRiwayatAbsensi()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-sm" />
+              <button onclick="document.getElementById('riwayat-absensi-tanggal').value=''; tampilkanRiwayatAbsensi();" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-600">Semua Tanggal</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-krem-100 border-y border-krem-200 text-xs font-semibold text-slate-600 uppercase">
+                  <th class="py-3 px-3">Tanggal</th>
+                  <th class="py-3 px-3">Nama Santri</th>
+                  <th class="py-3 px-3">Jadwal & Waktu</th>
+                  <th class="py-3 px-3">Ustadz / Ustadzah</th>
+                  <th class="py-3 px-3">Keterangan</th>
+                  <th class="py-3 px-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tabel-absensi-isi" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           HALAMAN 4: SETORAN & PENILAIAN HARIAN
+      ========================================================= -->
+      <section id="halaman-setoran" class="bagian-halaman hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">Setoran & Penilaian Harian</h2>
+          <p class="text-sm text-slate-500">Pilih jenis program bimbingan belajar (Iqro 1-6, Tahsin, atau Tahfiz Juz 1-30).</p>
+        </div>
+
+        <!-- Pilihan Program -->
+        <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl shadow-sm border border-krem-200">
+          <button onclick="pilihTabSetoran('iqro')" id="tombol-tab-iqro" class="tombol-tab-setoran flex-1 min-w-[140px] py-3 px-4 rounded-xl text-sm font-bold transition bg-zamrud-600 text-white shadow-sm">
+            <i class="fa-solid fa-book-open mr-1.5"></i> Penilaian Iqro 1-6
+          </button>
+          <button onclick="pilihTabSetoran('tahsin')" id="tombol-tab-tahsin" class="tombol-tab-setoran flex-1 min-w-[140px] py-3 px-4 rounded-xl text-sm font-bold transition text-slate-600 hover:bg-krem-100">
+            <i class="fa-solid fa-microphone-lines mr-1.5"></i> Penilaian Tahsin
+          </button>
+          <button onclick="pilihTabSetoran('tahfiz')" id="tombol-tab-tahfiz" class="tombol-tab-setoran flex-1 min-w-[140px] py-3 px-4 rounded-xl text-sm font-bold transition text-slate-600 hover:bg-krem-100">
+            <i class="fa-solid fa-quran mr-1.5"></i> Tahfiz Juz 1-30
+          </button>
+        </div>
+
+        <!-- BAGIAN A: PENILAIAN IQRO 1-6 -->
+        <div id="panel-setoran-iqro" class="panel-setoran space-y-6">
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-krem-200">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+              <h3 id="judul-form-iqro" class="font-bold text-slate-800 flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-zamrud-500"></span> Pencatatan Setoran & Penilaian Iqro 1-6 (KKM: 70)
+              </h3>
+              <button type="button" id="batal-ubah-iqro" onclick="aturUlangFormIqro()" class="hidden text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Batal Ubah</button>
+            </div>
+            <form id="form-iqro" onsubmit="simpanDataIqro(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <input type="hidden" id="iqro-id" />
+              <div class="lg:col-span-2">
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-xs font-semibold text-slate-600">1. Nama Santri *</label>
+                  <label class="inline-flex items-center gap-1 text-[11px] text-zamrud-700 cursor-pointer">
+                    <input type="checkbox" id="iqro-khusus-program" checked onchange="isiDropdownSantri()" class="rounded text-zamrud-600" />
+                    Hanya santri program Iqro
+                  </label>
+                </div>
+                <select id="iqro-santri" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-zamrud-500 outline-none"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">2. Tanggal Setoran *</label>
+                <input type="date" id="iqro-tanggal" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-zamrud-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">3. Pertemuan (contoh: 1) *</label>
+                <input type="number" id="iqro-pertemuan" min="1" value="1" required placeholder="Contoh: 1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-zamrud-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">4. Jilid Iqro *</label>
+                <select id="iqro-jilid" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-zamrud-500 outline-none">
+                  <option value="Iqro 1">Iqro 1</option>
+                  <option value="Iqro 2">Iqro 2</option>
+                  <option value="Iqro 3">Iqro 3</option>
+                  <option value="Iqro 4">Iqro 4</option>
+                  <option value="Iqro 5">Iqro 5</option>
+                  <option value="Iqro 6">Iqro 6</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">5. Halaman *</label>
+                <input type="text" id="iqro-halaman" required placeholder="Contoh: Halaman 12 - 14" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-zamrud-500 outline-none" />
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-xs font-semibold text-slate-600">6. Nilai Bacaan (0-100) *</label>
+                  <span id="lencana-kkm-iqro" class="text-[11px] font-bold px-2 py-0.5 rounded bg-zamrud-100 text-zamrud-800">KKM: 70 (Lulus KKM)</span>
+                </div>
+                <input type="number" id="iqro-nilai" min="0" max="100" value="80" required oninput="perbaruiLencanaKKMIqro()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:ring-2 focus:ring-zamrud-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">7. Materi Bacaan *</label>
+                <input type="text" id="iqro-materi" required placeholder="Contoh: Huruf sambung" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-zamrud-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">8. Status Pembelajaran *</label>
+                <select id="iqro-status" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-zamrud-500 outline-none">
+                  <option value="Lancar">Lancar</option>
+                  <option value="Perlu Pengulangan">Perlu Pengulangan</option>
+                  <option value="Tuntas">Tuntas</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">9. Ustadz / Ustadzah Penyimak *</label>
+                <select id="iqro-ustadz" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-zamrud-500 outline-none"></select>
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">10. Catatan Ustadz / Ustadzah</label>
+                <input type="text" id="iqro-catatan" placeholder="Catatan perkembangan bacaan santri..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-zamrud-500 outline-none" />
+              </div>
+              <div class="md:col-span-2 lg:col-span-4 flex justify-end pt-2">
+                <button type="submit" id="tombol-simpan-iqro" class="px-6 py-2.5 rounded-xl bg-zamrud-600 hover:bg-zamrud-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                  <i class="fa-solid fa-save"></i> Simpan Perkembangan
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Riwayat Iqro -->
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-krem-200 space-y-4">
+            <h3 class="font-bold text-slate-800">Riwayat Setoran Iqro 1-6</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-krem-100 border-y border-krem-200 text-xs font-semibold text-slate-600 uppercase">
+                    <th class="py-3 px-3">Tanggal & Pertemuan</th>
+                    <th class="py-3 px-3">Nama Santri</th>
+                    <th class="py-3 px-3">Jilid & Halaman</th>
+                    <th class="py-3 px-3">Materi Bacaan</th>
+                    <th class="py-3 px-3">Nilai (KKM 70)</th>
+                    <th class="py-3 px-3">Status</th>
+                    <th class="py-3 px-3">Catatan & Penyimak</th>
+                    <th class="py-3 px-3 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tabel-iqro-isi" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- BAGIAN B: PENILAIAN TAHSIN -->
+        <div id="panel-setoran-tahsin" class="panel-setoran hidden space-y-6">
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-krem-200">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+              <h3 id="judul-form-tahsin" class="font-bold text-slate-800 flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span> Pencatatan Setoran & Penilaian Tahsin
+              </h3>
+              <button type="button" id="batal-ubah-tahsin" onclick="aturUlangFormTahsin()" class="hidden text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Batal Ubah</button>
+            </div>
+            <form id="form-tahsin" onsubmit="simpanDataTahsin(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <input type="hidden" id="tahsin-id" />
+              <div class="lg:col-span-2">
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-xs font-semibold text-slate-600">1. Nama Santri *</label>
+                  <label class="inline-flex items-center gap-1 text-[11px] text-zamrud-700 cursor-pointer">
+                    <input type="checkbox" id="tahsin-khusus-program" checked onchange="isiDropdownSantri()" class="rounded text-zamrud-600" />
+                    Hanya santri program Tahsin
+                  </label>
+                </div>
+                <select id="tahsin-santri" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-zamrud-500 outline-none"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">2. Tanggal Setoran *</label>
+                <input type="date" id="tahsin-tanggal" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-zamrud-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">3. Pertemuan (contoh: 1) *</label>
+                <input type="number" id="tahsin-pertemuan" min="1" value="1" required placeholder="Contoh: 1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-zamrud-500 outline-none" />
+              </div>
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">4. Materi Bacaan *</label>
+                <input type="text" id="tahsin-materi" required placeholder="Contoh: QS. Al-Baqarah 1-10 (Hukum Nun Sukun)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-zamrud-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">5a. Penilaian Makhraj (0-100) *</label>
+                <input type="number" id="tahsin-makhraj" min="0" max="100" value="85" required oninput="hitungRataRataTahsin()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-zamrud-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">5b. Penilaian Tajwid (0-100) *</label>
+                <input type="number" id="tahsin-tajwid" min="0" max="100" value="85" required oninput="hitungRataRataTahsin()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-zamrud-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">5c. Penilaian Kelancaran (0-100) *</label>
+                <input type="number" id="tahsin-kelancaran" min="0" max="100" value="85" required oninput="hitungRataRataTahsin()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-zamrud-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">6. Nilai Keseluruhan (1-100) *</label>
+                <input type="number" id="tahsin-nilai" min="1" max="100" value="85" required class="w-full px-3.5 py-2.5 rounded-xl border border-zamrud-400 bg-zamrud-50/40 font-bold text-zamrud-900 text-sm focus:ring-2 focus:ring-zamrud-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">7. Status Pembelajaran *</label>
+                <select id="tahsin-status" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-zamrud-500 outline-none">
+                  <option value="Sangat Baik">Sangat Baik</option>
+                  <option value="Baik">Baik</option>
+                  <option value="Perlu Perbaikan">Perlu Perbaikan</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Ustadz / Ustadzah Penyimak *</label>
+                <select id="tahsin-ustadz" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-zamrud-500 outline-none"></select>
+              </div>
+              <div class="lg:col-span-4">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">8. Catatan Ustadz / Ustadzah</label>
+                <input type="text" id="tahsin-catatan" placeholder="Catatan perbaikan makhraj, tajwid, atau kelancaran..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-zamrud-500 outline-none" />
+              </div>
+              <div class="lg:col-span-4 flex justify-end pt-2">
+                <button type="submit" id="tombol-simpan-tahsin" class="px-6 py-2.5 rounded-xl bg-zamrud-600 hover:bg-zamrud-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                  <i class="fa-solid fa-save"></i> Simpan Perkembangan
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Riwayat Tahsin -->
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-krem-200 space-y-4">
+            <h3 class="font-bold text-slate-800">Riwayat Penilaian Tahsin</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-krem-100 border-y border-krem-200 text-xs font-semibold text-slate-600 uppercase">
+                    <th class="py-3 px-3">Tanggal & Pertemuan</th>
+                    <th class="py-3 px-3">Nama Santri</th>
+                    <th class="py-3 px-3">Materi Bacaan</th>
+                    <th class="py-3 px-3">Rincian Nilai</th>
+                    <th class="py-3 px-3">Nilai Akhir</th>
+                    <th class="py-3 px-3">Status</th>
+                    <th class="py-3 px-3">Catatan & Penyimak</th>
+                    <th class="py-3 px-3 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tabel-tahsin-isi" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- BAGIAN C: TAHFIZ JUZ 1-30 -->
+        <div id="panel-setoran-tahfiz" class="panel-setoran hidden space-y-6">
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-krem-200">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+              <h3 id="judul-form-tahfiz" class="font-bold text-slate-800 flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Pencatatan Setoran Tahfiz Juz 1-30
+              </h3>
+              <button type="button" id="batal-ubah-tahfiz" onclick="aturUlangFormTahfiz()" class="hidden text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Batal Ubah</button>
+            </div>
+            <form id="form-tahfiz" onsubmit="simpanDataTahfiz(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <input type="hidden" id="tahfiz-id" />
+              <div class="lg:col-span-2">
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-xs font-semibold text-slate-600">1. Nama Santri *</label>
+                  <label class="inline-flex items-center gap-1 text-[11px] text-zamrud-700 cursor-pointer">
+                    <input type="checkbox" id="tahfiz-khusus-program" checked onchange="isiDropdownSantri()" class="rounded text-zamrud-600" />
+                    Hanya santri program Tahfiz
+                  </label>
+                </div>
+                <select id="tahfiz-santri" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-zamrud-500 outline-none"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">2. Tanggal Setoran *</label>
+                <input type="date" id="tahfiz-tanggal" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-zamrud-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">3. Juz (1 - 30) *</label>
+                <select id="tahfiz-juz" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-zamrud-500 outline-none"></select>
+              </div>
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">4. Surah (Pilih dari 114 Surah) *</label>
+                <select id="tahfiz-surah" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-zamrud-500 outline-none"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">5. Ayat Awal *</label>
+                <input type="number" id="tahfiz-ayat-awal" min="1" value="1" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-zamrud-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">6. Ayat Akhir *</label>
+                <input type="number" id="tahfiz-ayat-akhir" min="1" value="10" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-zamrud-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">7a. Nilai Makhraj (0-100) *</label>
+                <input type="number" id="tahfiz-makhraj" min="0" max="100" value="85" required oninput="hitungRataRataTahfiz()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-zamrud-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">7b. Nilai Tajwid (0-100) *</label>
+                <input type="number" id="tahfiz-tajwid" min="0" max="100" value="85" required oninput="hitungRataRataTahfiz()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-zamrud-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">7c. Nilai Kelancaran (0-100) *</label>
+                <input type="number" id="tahfiz-kelancaran" min="0" max="100" value="85" required oninput="hitungRataRataTahfiz()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-zamrud-500 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Rata-Rata Nilai Hafalan</label>
+                <input type="number" id="tahfiz-nilai" min="0" max="100" value="85" readonly class="w-full px-3.5 py-2.5 rounded-xl border border-zamrud-300 bg-zamrud-50/50 font-bold text-zamrud-900 text-sm outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">8. Status Hafalan *</label>
+                <select id="tahfiz-status" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-zamrud-500 outline-none">
+                  <option value="Setoran Baru">Setoran Baru</option>
+                  <option value="Murojaah">Murojaah</option>
+                  <option value="Tuntas">Tuntas</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Ustadz / Ustadzah Penyimak *</label>
+                <select id="tahfiz-ustadz" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-zamrud-500 outline-none"></select>
+              </div>
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">9. Catatan Ustadz / Ustadzah</label>
+                <input type="text" id="tahfiz-catatan" placeholder="Catatan hafalan santri (ayat yang perlu diulang, dsb)..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-zamrud-500 outline-none" />
+              </div>
+              <div class="lg:col-span-4 flex justify-end pt-2">
+                <button type="submit" id="tombol-simpan-tahfiz" class="px-6 py-2.5 rounded-xl bg-zamrud-600 hover:bg-zamrud-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                  <i class="fa-solid fa-save"></i> Simpan Setoran Tahfiz
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Riwayat Tahfiz -->
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-krem-200 space-y-4">
+            <h3 class="font-bold text-slate-800">Riwayat Setoran Tahfiz Juz 1-30</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-krem-100 border-y border-krem-200 text-xs font-semibold text-slate-600 uppercase">
+                    <th class="py-3 px-3">Tanggal</th>
+                    <th class="py-3 px-3">Nama Santri</th>
+                    <th class="py-3 px-3">Juz, Surah & Ayat</th>
+                    <th class="py-3 px-3">Penilaian (M/T/K)</th>
+                    <th class="py-3 px-3">Status Hafalan</th>
+                    <th class="py-3 px-3">Catatan & Penyimak</th>
+                    <th class="py-3 px-3 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tabel-tahfiz-isi" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           HALAMAN 5: PEMBAYARAN IURAN
+      ========================================================= -->
+      <section id="halaman-iuran" class="bagian-halaman hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">Pembayaran Iuran Bulanan</h2>
+          <p class="text-sm text-slate-500">Catat pembayaran iuran santri, hitung potongan serta sisa tagihan otomatis, dan kirim bukti pembayaran ke WhatsApp orang tua.</p>
+        </div>
+
+        <!-- Formulir Pencatatan Pembayaran -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-krem-200">
+          <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+            <h3 id="judul-form-iuran" class="font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-receipt text-zamrud-600"></i> Pencatatan Pembayaran Iuran
+            </h3>
+            <button type="button" id="batal-ubah-iuran" onclick="aturUlangFormIuran()" class="hidden text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Batal Ubah</button>
+          </div>
+          <form id="form-iuran" onsubmit="simpanDataIuran(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <input type="hidden" id="iuran-id" />
+            <div class="lg:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">1. Nama Santri *</label>
+              <select id="iuran-santri" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-zamrud-500 outline-none"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">2. Bulan *</label>
+              <select id="iuran-bulan" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-zamrud-500 outline-none">
+                <option value="Januari">Januari</option>
+                <option value="Februari">Februari</option>
+                <option value="Maret">Maret</option>
+                <option value="April">April</option>
+                <option value="Mei">Mei</option>
+                <option value="Juni">Juni</option>
+                <option value="Juli">Juli</option>
+                <option value="Agustus">Agustus</option>
+                <option value="September">September</option>
+                <option value="Oktober">Oktober</option>
+                <option value="November">November</option>
+                <option value="Desember">Desember</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">3. Tahun *</label>
+              <input type="number" id="iuran-tahun" value="2026" min="2020" max="2040" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-zamrud-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">4. Tagihan (Rp) *</label>
+              <input type="number" id="iuran-tagihan" value="100000" min="0" step="1000" required oninput="hitungRingkasanIuran()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-zamrud-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">5. Potongan (Rp)</label>
+              <input type="number" id="iuran-potongan" value="0" min="0" step="1000" oninput="hitungRingkasanIuran()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-zamrud-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">6. Dibayar (Rp) *</label>
+              <input type="number" id="iuran-dibayar" value="100000" min="0" step="1000" required oninput="hitungRingkasanIuran()" class="w-full px-3.5 py-2.5 rounded-xl border border-zamrud-400 bg-zamrud-50/30 font-bold text-slate-800 text-sm focus:ring-2 focus:ring-zamrud-500 outline-none" />
+            </div>
+            <div class="bg-krem-50 p-3 rounded-xl border border-krem-200 flex flex-col justify-center">
+              <div class="text-[11px] text-slate-600">Wajib Bayar: <strong id="tampilan-wajib-iuran" class="text-slate-800">Rp 100.000</strong></div>
+              <div class="text-xs font-bold mt-0.5" id="pratinjau-status-iuran">Status: <span class="text-zamrud-600">Lunas</span></div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">7. Tanggal Bayar *</label>
+              <input type="date" id="iuran-tanggal" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-zamrud-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">8. Metode Pembayaran *</label>
+              <select id="iuran-metode" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-zamrud-500 outline-none">
+                <option value="Tunai">Tunai</option>
+                <option value="Transfer Bank">Transfer Bank</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">9. Catatan Pembayaran</label>
+              <input type="text" id="iuran-catatan" placeholder="Contoh: Lunas tepat waktu / Cicilan tahap 1..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-zamrud-500 outline-none" />
+            </div>
+            <div class="sm:col-span-2 lg:col-span-4 flex justify-end pt-2">
+              <button type="submit" id="tombol-simpan-iuran" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-zamrud-600 hover:bg-zamrud-700 text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-save"></i> Simpan Data
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Tabel Riwayat Pembayaran -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-krem-200 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h3 class="font-bold text-slate-800">Riwayat Pembayaran Iuran</h3>
+            <div class="flex flex-wrap gap-2">
+              <select id="saring-iuran-bulan" onchange="tampilkanTabelIuran()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="SEMUA">Semua Bulan</option>
+                <option value="Januari">Januari</option>
+                <option value="Februari">Februari</option>
+                <option value="Maret">Maret</option>
+                <option value="April">April</option>
+                <option value="Mei">Mei</option>
+                <option value="Juni">Juni</option>
+                <option value="Juli">Juli</option>
+                <option value="Agustus">Agustus</option>
+                <option value="September">September</option>
+                <option value="Oktober">Oktober</option>
+                <option value="November">November</option>
+                <option value="Desember">Desember</option>
+              </select>
+              <select id="saring-iuran-status" onchange="tampilkanTabelIuran()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="SEMUA">Semua Status</option>
+                <option value="Lunas">Lunas</option>
+                <option value="Belum Lunas">Belum Lunas</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-krem-100 border-y border-krem-200 text-xs font-semibold text-slate-600 uppercase">
+                  <th class="py-3 px-3">Nama Santri</th>
+                  <th class="py-3 px-3">Bulan / Tahun</th>
+                  <th class="py-3 px-3">Tagihan & Potongan</th>
+                  <th class="py-3 px-3">Dibayar</th>
+                  <th class="py-3 px-3">Status & Sisa</th>
+                  <th class="py-3 px-3">Tanggal, Metode & Catatan</th>
+                  <th class="py-3 px-3 text-right">Aksi & WhatsApp</th>
+                </tr>
+              </thead>
+              <tbody id="tabel-iuran-isi" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           HALAMAN 6: LAPORAN BULANAN & LAPORAN KEPADA ORANG TUA
+      ========================================================= -->
+      <section id="halaman-laporan" class="bagian-halaman hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">Laporan Bulanan & Laporan kepada Orang Tua</h2>
+          <p class="text-sm text-slate-500">Susun rekapitulasi bulanan atau kirim laporan perkembangan pribadi santri langsung ke WhatsApp orang tua.</p>
+        </div>
+
+        <!-- Pilihan Jenis Laporan -->
+        <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl shadow-sm border border-krem-200">
+          <button onclick="pilihModeLaporan('ortu')" id="tombol-lap-ortu" class="flex-1 min-w-[180px] py-3 px-4 rounded-xl text-sm font-bold transition bg-zamrud-600 text-white shadow-sm">
+            <i class="fa-brands fa-whatsapp mr-1.5"></i> Laporan kepada Orang Tua (WA & Cetak)
+          </button>
+          <button onclick="pilihModeLaporan('bulanan')" id="tombol-lap-bulanan" class="flex-1 min-w-[180px] py-3 px-4 rounded-xl text-sm font-bold transition text-slate-600 hover:bg-krem-100">
+            <i class="fa-solid fa-table-list mr-1.5"></i> Laporan Rekapitulasi Bulanan
+          </button>
+        </div>
+
+        <!-- BAGIAN 1: LAPORAN KEPADA ORANG TUA -->
+        <div id="laporan-bagian-ortu" class="space-y-6">
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-krem-200 grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Nama Santri</label>
+              <select id="lap-ortu-santri" onchange="buatLaporanOrangTua()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-zamrud-500 outline-none"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Laporan WA</label>
+              <select id="lap-ortu-cakupan" onchange="buatLaporanOrangTua()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-zamrud-500 outline-none">
+                <option value="BULANAN">Rekap Bulanan</option>
+                <option value="HARIAN">Setoran Terbaru (Harian)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Bulan</label>
+              <select id="lap-ortu-bulan" onchange="buatLaporanOrangTua()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-zamrud-500 outline-none">
+                <option value="01">Januari</option>
+                <option value="02">Februari</option>
+                <option value="03">Maret</option>
+                <option value="04">April</option>
+                <option value="05">Mei</option>
+                <option value="06">Juni</option>
+                <option value="07">Juli</option>
+                <option value="08">Agustus</option>
+                <option value="09">September</option>
+                <option value="10">Oktober</option>
+                <option value="11">November</option>
+                <option value="12">Desember</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tahun</label>
+              <input type="number" id="lap-ortu-tahun" value="2026" onchange="buatLaporanOrangTua()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-zamrud-500 outline-none" />
+            </div>
+          </div>
+
+          <!-- Kartu Laporan Orang Tua -->
+          <div id="kartu-laporan-ortu" class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-krem-200 space-y-6"></div>
+        </div>
+
+        <!-- BAGIAN 2: LAPORAN REKAPITULASI BULANAN -->
+        <div id="laporan-bagian-bulanan" class="hidden space-y-6">
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-krem-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Bulan</label>
+              <select id="lap-bulanan-bulan" onchange="buatLaporanBulananKelas()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="01">Januari</option>
+                <option value="02">Februari</option>
+                <option value="03">Maret</option>
+                <option value="04">April</option>
+                <option value="05">Mei</option>
+                <option value="06">Juni</option>
+                <option value="07">Juli</option>
+                <option value="08">Agustus</option>
+                <option value="09">September</option>
+                <option value="10">Oktober</option>
+                <option value="11">November</option>
+                <option value="12">Desember</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tahun</label>
+              <input type="number" id="lap-bulanan-tahun" value="2026" onchange="buatLaporanBulananKelas()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Saring Data Program</label>
+              <select id="lap-bulanan-program" onchange="buatLaporanBulananKelas()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="SEMUA">Semua Program</option>
+                <option value="Iqro 1-6">Iqro 1-6</option>
+                <option value="Tahsin">Tahsin</option>
+                <option value="Tahfiz Juz 1-30">Tahfiz Juz 1-30</option>
+              </select>
+            </div>
+            <div>
+              <button onclick="cetakElemen('laporan-bulanan-siap-cetak')" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold flex items-center justify-center gap-2 transition">
+                <i class="fa-solid fa-print"></i> Cetak / Simpan PDF
+              </button>
+            </div>
+          </div>
+
+          <div id="laporan-bulanan-siap-cetak" class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-krem-200 space-y-5"></div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           HALAMAN 7: DATA PENGAJAR & PROGRAM
+      ========================================================= -->
+      <section id="halaman-pengaturan" class="bagian-halaman hidden space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">Data Pengajar & Program</h2>
+          <p class="text-sm text-slate-500">Kelola profil Bimbel Kawan Mengaji, daftar Ustadz & Ustadzah, jadwal hari, dan waktu belajar.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Profil Lembaga -->
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-krem-200 space-y-4">
+            <h3 class="font-bold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3">
+              <i class="fa-solid fa-mosque text-zamrud-600"></i> Identitas Bimbel (Kop Laporan & WhatsApp)
+            </h3>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Bimbingan Belajar</label>
+                <input type="text" id="atur-nama-lembaga" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat Singkat</label>
+                <input type="text" id="atur-alamat-lembaga" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nominal Iuran Bulanan Standar (Rp)</label>
+                <input type="number" id="atur-iuran-bawaan" step="5000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <button onclick="simpanPengaturanLembaga()" class="px-5 py-2.5 rounded-xl bg-zamrud-600 hover:bg-zamrud-700 text-white text-sm font-semibold transition">
+                Simpan Data
+              </button>
+            </div>
+          </div>
+
+          <!-- Daftar Ustadz & Ustadzah -->
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-krem-200 space-y-4">
+            <h3 class="font-bold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3">
+              <i class="fa-solid fa-chalkboard-user text-zamrud-600"></i> Daftar Ustadz & Ustadzah
+            </h3>
+            <form onsubmit="simpanUstadz(event)" class="flex gap-2">
+              <input type="hidden" id="indeks-ubah-ustadz" value="-1" />
+              <input type="text" id="input-nama-ustadz" required placeholder="Nama & Gelar Ustadz/Ustadzah..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+              <button type="submit" id="tombol-simpan-ustadz" class="px-4 py-2 rounded-xl bg-zamrud-600 hover:bg-zamrud-700 text-white text-sm font-semibold shrink-0">Simpan Data</button>
+            </form>
+            <ul id="daftar-ustadz" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden"></ul>
+          </div>
+
+          <!-- Pilihan Jadwal -->
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-krem-200 space-y-4">
+            <h3 class="font-bold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3">
+              <i class="fa-solid fa-calendar-days text-zamrud-600"></i> Pilihan Jadwal Hari Belajar
+            </h3>
+            <form onsubmit="tambahJadwal(event)" class="flex gap-2">
+              <input type="text" id="input-nama-jadwal" required placeholder="Contoh: Senin-Rabu" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-zamrud-600 hover:bg-zamrud-700 text-white text-sm font-semibold">Simpan Data</button>
+            </form>
+            <ul id="daftar-jadwal" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden"></ul>
+          </div>
+
+          <!-- Pilihan Waktu -->
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-krem-200 space-y-4">
+            <h3 class="font-bold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3">
+              <i class="fa-solid fa-clock text-zamrud-600"></i> Pilihan Waktu Belajar
+            </h3>
+            <form onsubmit="tambahWaktu(event)" class="flex gap-2">
+              <input type="text" id="input-nama-waktu" required placeholder="Contoh: 16.00-17.00 (Sore)" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-zamrud-600 hover:bg-zamrud-700 text-white text-sm font-semibold">Simpan Data</button>
+            </form>
+            <ul id="daftar-waktu" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden"></ul>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Wadah Tersembunyi Khusus Pencetakan -->
+  <div id="area-cetak" class="hidden"></div>
+
+  <!-- =========================================================
+       LOGIKA APLIKASI (100% BAHASA INDONESIA)
+  ========================================================= -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. KONSTANTA & DATA AWAL
+    // ---------------------------------------------------------
+    const KUNCI_PENYIMPANAN = 'bimbel_kawan_mengaji_data_v1';
+
+    const DAFTAR_SURAH = [
+      "1. Al-Fatihah", "2. Al-Baqarah", "3. Ali 'Imran", "4. An-Nisa'", "5. Al-Ma'idah",
+      "6. Al-An'am", "7. Al-A'raf", "8. Al-Anfal", "9. At-Taubah", "10. Yunus",
+      "11. Hud", "12. Yusuf", "13. Ar-Ra'd", "14. Ibrahim", "15. Al-Hijr",
+      "16. An-Nahl", "17. Al-Isra'", "18. Al-Kahf", "19. Maryam", "20. Ta-Ha",
+      "21. Al-Anbiya'", "22. Al-Hajj", "23. Al-Mu'minun", "24. An-Nur", "25. Al-Furqan",
+      "26. Asy-Syu'ara'", "27. An-Naml", "28. Al-Qasas", "29. Al-'Ankabut", "30. Ar-Rum",
+      "31. Luqman", "32. As-Sajdah", "33. Al-Ahzab", "34. Saba'", "35. Fatir",
+      "36. Ya-Sin", "37. As-Saffat", "38. Sad", "39. Az-Zumar", "40. Ghafir",
+      "41. Fussilat", "42. Asy-Syura", "43. Az-Zukhruf", "44. Ad-Dukhan", "45. Al-Jasiyah",
+      "46. Al-Ahqaf", "47. Muhammad", "48. Al-Fath", "49. Al-Hujurat", "50. Qaf",
+      "51. Az-Zariyat", "52. At-Tur", "53. An-Najm", "54. Al-Qamar", "55. Ar-Rahman",
+      "56. Al-Waqi'ah", "57. Al-Hadid", "58. Al-Mujadilah", "59. Al-Hasyr", "60. Al-Mumtahanah",
+      "61. As-Saff", "62. Al-Jumu'ah", "63. Al-Munafiqun", "64. At-Tagabun", "65. At-Talaq",
+      "66. At-Tahrim", "67. Al-Mulk", "68. Al-Qalam", "69. Al-Haqqah", "70. Al-Ma'arij",
+      "71. Nuh", "72. Al-Jinn", "73. Al-Muzzammil", "74. Al-Muddassir", "75. Al-Qiyamah",
+      "76. Al-Insan", "77. Al-Mursalat", "78. An-Naba'", "79. An-Nazi'at", "80. 'Abasa",
+      "81. At-Takwir", "82. Al-Infitar", "83. Al-Mutaffifin", "84. Al-Insyiqaq", "85. Al-Buruj",
+      "86. At-Tariq", "87. Al-A'la", "88. Al-Gasyiyah", "89. Al-Fajr", "90. Al-Balad",
+      "91. Asy-Syams", "92. Al-Lail", "93. Ad-Duha", "94. Asy-Syarh", "95. At-Tin",
+      "96. Al-'Alaq", "97. Al-Qadr", "98. Al-Bayyinah", "99. Az-Zalzalah", "100. Al-'Adiyat",
+      "101. Al-Qari'ah", "102. At-Takasur", "103. Al-'Asr", "104. Al-Humazah", "105. Al-Fil",
+      "106. Quraisy", "107. Al-Ma'un", "108. Al-Kausar", "109. Al-Kafirun", "110. An-Nasr",
+      "111. Al-Lahab", "112. Al-Ikhlas", "113. Al-Falaq", "114. An-Nas"
+    ];
+
+    const NAMA_BULAN = [
+      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    ];
+
+    function ambilTanggalHariIni() {
+      const sekarang = new Date();
+      const selisih = sekarang.getTimezoneOffset() * 60000;
+      return new Date(sekarang - selisih).toISOString().split('T')[0];
+    }
+
+    function buatDataBawaan() {
+      const hariIni = ambilTanggalHariIni();
+      const [tahunStr, bulanStr] = hariIni.split('-');
+      const bulanSekarang = NAMA_BULAN[parseInt(bulanStr, 10) - 1] || 'Desember';
+
+      return {
+        dataContohAktif: true,
+        pengaturan: {
+          namaLembaga: 'Bimbel Kawan Mengaji',
+          alamatLembaga: 'Lembaga Pendidikan & Bimbingan Al-Qur\'an',
+          iuranBawaan: 100000,
+          daftarUstadz: [
+            'Fedilas Akbar, S. Ag',
+            'Munirah, S. Sos',
+            'Akbar Ashadya'
+          ],
+          daftarJadwal: [
+            'Senin-Rabu',
+            'Kamis-Sabtu'
+          ],
+          daftarWaktu: [
+            '16.00-17.00 (Sore)',
+            '18.45-19.45 (Malam)'
+          ]
+        },
+        santri: [
+          {
+            id: 'snt-101',
+            nama: 'Muhammad Rayyan Al-Fatih',
+            ortu: 'Bapak Ahmad Fauzi',
+            wa: '6281234567890',
+            program: 'Tahfiz Juz 1-30',
+            jadwal: 'Senin-Rabu',
+            waktu: '16.00-17.00 (Sore)',
+            ustadz: 'Fedilas Akbar, S. Ag',
+            tglGabung: `${tahunStr}-01-10`,
+            status: 'Aktif'
+          },
+          {
+            id: 'snt-102',
+            nama: 'Aisyah Humaira',
+            ortu: 'Ibu Siti Aminah',
+            wa: '6285712345678',
+            program: 'Iqro 1-6',
+            jadwal: 'Kamis-Sabtu',
+            waktu: '16.00-17.00 (Sore)',
+            ustadz: 'Munirah, S. Sos',
+            tglGabung: `${tahunStr}-02-05`,
+            status: 'Aktif'
+          },
+          {
+            id: 'snt-103',
+            nama: 'Zaidan Al-Ghifari',
+            ortu: 'Bapak Ridwan Pratama',
+            wa: '6281987654321',
+            program: 'Tahsin',
+            jadwal: 'Senin-Rabu',
+            waktu: '18.45-19.45 (Malam)',
+            ustadz: 'Akbar Ashadya',
+            tglGabung: `${tahunStr}-01-15`,
+            status: 'Aktif'
+          }
+        ],
+        absensi: [
+          {
+            id: 'abs-201',
+            santriId: 'snt-101',
+            tanggal: hariIni,
+            jadwal: 'Senin-Rabu',
+            waktu: '16.00-17.00 (Sore)',
+            ustadz: 'Fedilas Akbar, S. Ag',
+            keterangan: 'Hadir'
+          },
+          {
+            id: 'abs-202',
+            santriId: 'snt-102',
+            tanggal: hariIni,
+            jadwal: 'Kamis-Sabtu',
+            waktu: '16.00-17.00 (Sore)',
+            ustadz: 'Munirah, S. Sos',
+            keterangan: 'Hadir'
+          }
+        ],
+        setoranIqro: [
+          {
+            id: 'iqr-301',
+            santriId: 'snt-102',
+            tanggal: hariIni,
+            pertemuan: 12,
+            jilid: 'Iqro 3',
+            halaman: 'Halaman 15 - 17',
+            nilai: 85,
+            materi: 'Huruf sambung harakat kasrah & mad',
+            status: 'Lancar',
+            ustadz: 'Munirah, S. Sos',
+            catatan: 'Alhamdulillah bacaan sudah lancar, perhatikan panjang pendek bacaan mad.'
+          }
+        ],
+        setoranTahsin: [
+          {
+            id: 'ths-401',
+            santriId: 'snt-103',
+            tanggal: hariIni,
+            pertemuan: 8,
+            materi: 'QS. Al-Baqarah Ayat 1 - 15 (Hukum Idgham & Ikhfa)',
+            makhraj: 84,
+            tajwid: 88,
+            kelancaran: 86,
+            nilai: 86,
+            status: 'Sangat Baik',
+            ustadz: 'Akbar Ashadya',
+            catatan: 'Dengung ikhfa sudah tepat, pertahankan tempo tartil.'
+          }
+        ],
+        setoranTahfiz: [
+          {
+            id: 'thf-501',
+            santriId: 'snt-101',
+            tanggal: hariIni,
+            juz: 30,
+            surah: "78. An-Naba'",
+            ayatAwal: 1,
+            ayatAkhir: 20,
+            makhraj: 85,
+            tajwid: 90,
+            kelancaran: 92,
+            nilai: 89,
+            status: 'Setoran Baru',
+            ustadz: 'Fedilas Akbar, S. Ag',
+            catatan: 'Hafalan sangat lancar, lanjutkan ayat 21-40 pada pertemuan berikutnya.'
+          }
+        ],
+        iuran: [
+          {
+            id: 'iur-601',
+            santriId: 'snt-101',
+            bulan: bulanSekarang,
+            tahun: parseInt(tahunStr, 10),
+            tagihan: 100000,
+            potongan: 0,
+            dibayar: 100000,
+            tanggal: hariIni,
+            metode: 'Transfer Bank',
+            catatan: 'Lunas tepat waktu'
+          },
+          {
+            id: 'iur-602',
+            santriId: 'snt-102',
+            bulan: bulanSekarang,
+            tahun: parseInt(tahunStr, 10),
+            tagihan: 100000,
+            potongan: 20000,
+            dibayar: 50000,
+            tanggal: hariIni,
+            metode: 'Tunai',
+            catatan: 'Potongan saudara kandung, sisa Rp 30.000'
+          }
+        ]
+      };
+    }
+
+    let basisData = muatBasisData();
+
+    function muatBasisData() {
+      try {
+        const mentah = localStorage.getItem(KUNCI_PENYIMPANAN);
+        if (mentah) {
+          return JSON.parse(mentah);
+        }
+      } catch (galat) {
+        console.error('Gagal memuat penyimpanan lokal:', galat);
+      }
+      const awal = buatDataBawaan();
+      simpanBasisData(awal);
+      return awal;
+    }
+
+    function simpanBasisData(data = basisData) {
+      try {
+        localStorage.setItem(KUNCI_PENYIMPANAN, JSON.stringify(data));
+      } catch (galat) {
+        tampilkanNotifikasi('Gagal menyimpan data ke penyimpanan peramban.', 'galat');
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 2. FUNGSI PEMBANTU (FORMAT, NOTIFIKASI, DIALOG KONFIRMASI)
+    // ---------------------------------------------------------
+    function formatRupiah(angka) {
+      return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        minimumFractionDigits: 0
+      }).format(angka || 0);
+    }
+
+    function formatTanggalIndonesia(tanggalISO) {
+      if (!tanggalISO) return '-';
+      const bagian = tanggalISO.split('-');
+      if (bagian.length !== 3) return tanggalISO;
+      const bulan = NAMA_BULAN[parseInt(bagian[1], 10) - 1] || bagian[1];
+      return `${parseInt(bagian[2], 10)} ${bulan} ${bagian[0]}`;
+    }
+
+    function rapikanNomorWA(telepon) {
+      if (!telepon) return '';
+      let bersih = String(telepon).replace(/\D/g, '');
+      if (bersih.startsWith('0')) {
+        bersih = '62' + bersih.slice(1);
+      } else if (bersih.startsWith('8')) {
+        bersih = '62' + bersih;
+      }
+      return bersih;
+    }
+
+    function cariSantriDariId(id) {
+      return basisData.santri.find(s => s.id === id) || {
+        nama: '(Santri Dihapus)',
+        ortu: '-',
+        wa: '',
+        program: '-',
+        jadwal: '-',
+        waktu: '-',
+        ustadz: '-'
+      };
+    }
+
+    function tampilkanNotifikasi(pesan, jenis = 'sukses') {
+      const wadah = document.getElementById('wadah-notifikasi');
+      const kotak = document.createElement('div');
+      const warna = jenis === 'sukses'
+        ? 'bg-zamrud-800 text-white border-zamrud-600'
+        : jenis === 'galat'
+          ? 'bg-rose-700 text-white border-rose-500'
+          : 'bg-slate-800 text-white border-slate-600';
+      const ikon = jenis === 'sukses' ? 'fa-circle-check' : jenis === 'galat' ? 'fa-circle-exclamation' : 'fa-circle-info';
+
+      kotak.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 ${warna}`;
+      kotak.innerHTML = `<i class="fa-solid ${ikon} text-base"></i><span>${pesan}</span>`;
+      wadah.appendChild(kotak);
+
+      requestAnimationFrame(() => {
+        kotak.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        kotak.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => kotak.remove(), 300);
+      }, 3200);
+    }
+
+    let aksiSetelahKonfirmasi = null;
+    function tampilkanKonfirmasi(judul, pesan, saatSetuju) {
+      document.getElementById('judul-konfirmasi').textContent = judul;
+      document.getElementById('pesan-konfirmasi').textContent = pesan;
+      aksiSetelahKonfirmasi = saatSetuju;
+      const modal = document.getElementById('modal-konfirmasi');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    document.getElementById('tombol-batal-konfirmasi').addEventListener('click', () => {
+      const modal = document.getElementById('modal-konfirmasi');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      aksiSetelahKonfirmasi = null;
+    });
+
+    document.getElementById('tombol-setuju-konfirmasi').addEventListener('click', () => {
+      const modal = document.getElementById('modal-konfirmasi');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (typeof aksiSetelahKonfirmasi === 'function') aksiSetelahKonfirmasi();
+      aksiSetelahKonfirmasi = null;
+    });
+
+    // ---------------------------------------------------------
+    // 3. NAVIGASI HALAMAN & MENU LAYAR PONSEL
+    // ---------------------------------------------------------
+    const bilahSamping = document.getElementById('bilah-samping');
+    const latarPonsel = document.getElementById('latar-bilah-ponsel');
+
+    function bukaBilahSamping() {
+      bilahSamping.classList.remove('-translate-x-full');
+      latarPonsel.classList.remove('hidden');
+    }
+    function tutupBilahSamping() {
+      bilahSamping.classList.add('-translate-x-full');
+      latarPonsel.classList.add('hidden');
+    }
+    document.getElementById('tombol-menu-ponsel').addEventListener('click', bukaBilahSamping);
+    document.getElementById('tombol-tutup-bilah').addEventListener('click', tutupBilahSamping);
+    latarPonsel.addEventListener('click', tutupBilahSamping);
+
+    function bukaHalaman(kunciHalaman) {
+      document.querySelectorAll('.bagian-halaman').forEach(bagian => bagian.classList.add('hidden'));
+      const tujuan = document.getElementById(`halaman-${kunciHalaman}`);
+      if (tujuan) tujuan.classList.remove('hidden');
+
+      document.querySelectorAll('.tombol-navigasi').forEach(tombol => {
+        if (tombol.dataset.menu === kunciHalaman) {
+          tombol.classList.add('bg-zamrud-800', 'text-white', 'shadow-sm');
+          tombol.classList.remove('text-zamrud-100');
+        } else {
+          tombol.classList.remove('bg-zamrud-800', 'text-white', 'shadow-sm');
+          tombol.classList.add('text-zamrud-100');
+        }
+      });
+
+      tutupBilahSamping();
+      segarkanSemuaTampilan();
+    }
+
+    // ---------------------------------------------------------
+    // 4. DATA PENGAJAR, JADWAL, WAKTU & PENGISIAN PILIHAN
+    // ---------------------------------------------------------
+    function isiPilihanPengaturan() {
+      const { daftarUstadz, daftarJadwal, daftarWaktu } = basisData.pengaturan;
+
+      // Daftar pilihan Ustadz/Ustadzah
+      const idPilihanUstadz = [
+        'santri-ustadz',
+        'absensi-ustadz',
+        'satuan-absensi-ustadz',
+        'ubah-absensi-ustadz',
+        'iqro-ustadz',
+        'tahsin-ustadz',
+        'tahfiz-ustadz'
+      ];
+      idPilihanUstadz.forEach(id => {
+        const elemen = document.getElementById(id);
+        if (!elemen) return;
+        const nilaiSebelumnya = elemen.value;
+        elemen.innerHTML = daftarUstadz.map(u => `<option value="${u}">${u}</option>`).join('');
+        if (daftarUstadz.includes(nilaiSebelumnya)) elemen.value = nilaiSebelumnya;
+      });
+
+      // Daftar pilihan Jadwal
+      ['santri-jadwal', 'ubah-absensi-jadwal'].forEach(id => {
+        const elemen = document.getElementById(id);
+        if (!elemen) return;
+        const nilaiSebelumnya = elemen.value;
+        elemen.innerHTML = daftarJadwal.map(j => `<option value="${j}">${j}</option>`).join('');
+        if (daftarJadwal.includes(nilaiSebelumnya)) elemen.value = nilaiSebelumnya;
+      });
+
+      ['saring-santri-jadwal', 'absensi-saring-jadwal'].forEach(id => {
+        const elemen = document.getElementById(id);
+        if (!elemen) return;
+        const nilaiSebelumnya = elemen.value;
+        elemen.innerHTML = `<option value="SEMUA">Semua Jadwal</option>` + daftarJadwal.map(j => `<option value="${j}">${j}</option>`).join('');
+        if (nilaiSebelumnya) elemen.value = nilaiSebelumnya;
+      });
+
+      // Daftar pilihan Waktu
+      ['santri-waktu', 'ubah-absensi-waktu'].forEach(id => {
+        const elemen = document.getElementById(id);
+        if (!elemen) return;
+        const nilaiSebelumnya = elemen.value;
+        elemen.innerHTML = daftarWaktu.map(w => `<option value="${w}">${w}</option>`).join('');
+        if (daftarWaktu.includes(nilaiSebelumnya)) elemen.value = nilaiSebelumnya;
+      });
+
+      const saringWaktuAbs = document.getElementById('absensi-saring-waktu');
+      if (saringWaktuAbs) {
+        const nilaiSebelumnya = saringWaktuAbs.value;
+        saringWaktuAbs.innerHTML = `<option value="SEMUA">Semua Waktu</option>` + daftarWaktu.map(w => `<option value="${w}">${w}</option>`).join('');
+        if (nilaiSebelumnya) saringWaktuAbs.value = nilaiSebelumnya;
+      }
+
+      // Pilihan Juz 1-30
+      const pilihanJuz = document.getElementById('tahfiz-juz');
+      if (pilihanJuz && pilihanJuz.options.length === 0) {
+        for (let i = 1; i <= 30; i++) {
+          const opsi = document.createElement('option');
+          opsi.value = i;
+          opsi.textContent = `Juz ${i}`;
+          if (i === 30) opsi.selected = true;
+          pilihanJuz.appendChild(opsi);
+        }
+      }
+
+      // Pilihan 114 Surah
+      const pilihanSurah = document.getElementById('tahfiz-surah');
+      if (pilihanSurah && pilihanSurah.options.length === 0) {
+        pilihanSurah.innerHTML = DAFTAR_SURAH.map(s => `<option value="${s}" ${s.startsWith('78.') ? 'selected' : ''}>${s}</option>`).join('');
+      }
+    }
+
+    function isiDropdownSantri() {
+      const santriAktif = basisData.santri.filter(s => s.status === 'Aktif');
+      const semuaSantri = basisData.santri;
+
+      const susunOpsi = (daftar) => {
+        if (daftar.length === 0) return `<option value="">-- Belum ada data santri --</option>`;
+        return daftar.map(s => `<option value="${s.id}">${s.nama} (${s.program})</option>`).join('');
+      };
+
+      // Pilihan santri Iqro
+      const khususIqro = document.getElementById('iqro-khusus-program')?.checked;
+      const daftarIqro = khususIqro ? santriAktif.filter(s => s.program === 'Iqro 1-6') : santriAktif;
+      const pilihIqro = document.getElementById('iqro-santri');
+      if (pilihIqro) {
+        const sebelumnya = pilihIqro.value;
+        pilihIqro.innerHTML = susunOpsi(daftarIqro.length ? daftarIqro : santriAktif);
+        if (sebelumnya) pilihIqro.value = sebelumnya;
+      }
+
+      // Pilihan santri Tahsin
+      const khususTahsin = document.getElementById('tahsin-khusus-program')?.checked;
+      const daftarTahsin = khususTahsin ? santriAktif.filter(s => s.program === 'Tahsin') : santriAktif;
+      const pilihTahsin = document.getElementById('tahsin-santri');
+      if (pilihTahsin) {
+        const sebelumnya = pilihTahsin.value;
+        pilihTahsin.innerHTML = susunOpsi(daftarTahsin.length ? daftarTahsin : santriAktif);
+        if (sebelumnya) pilihTahsin.value = sebelumnya;
+      }
+
+      // Pilihan santri Tahfiz
+      const khususTahfiz = document.getElementById('tahfiz-khusus-program')?.checked;
+      const daftarTahfiz = khususTahfiz ? santriAktif.filter(s => s.program === 'Tahfiz Juz 1-30') : santriAktif;
+      const pilihTahfiz = document.getElementById('tahfiz-santri');
+      if (pilihTahfiz) {
+        const sebelumnya = pilihTahfiz.value;
+        pilihTahfiz.innerHTML = susunOpsi(daftarTahfiz.length ? daftarTahfiz : santriAktif);
+        if (sebelumnya) pilihTahfiz.value = sebelumnya;
+      }
+
+      // Pilihan santri untuk Absensi Satuan, Iuran, & Laporan Orang Tua
+      ['satuan-absensi-santri', 'iuran-santri', 'lap-ortu-santri'].forEach(id => {
+        const elemen = document.getElementById(id);
+        if (!elemen) return;
+        const sebelumnya = elemen.value;
+        elemen.innerHTML = susunOpsi(semuaSantri);
+        if (sebelumnya && semuaSantri.some(s => s.id === sebelumnya)) elemen.value = sebelumnya;
+      });
+    }
+
+    function tampilkanPengaturan() {
+      document.getElementById('atur-nama-lembaga').value = basisData.pengaturan.namaLembaga || 'Bimbel Kawan Mengaji';
+      document.getElementById('atur-alamat-lembaga').value = basisData.pengaturan.alamatLembaga || '';
+      document.getElementById('atur-iuran-bawaan').value = basisData.pengaturan.iuranBawaan || 100000;
+
+      // Daftar Ustadz & Ustadzah
+      const daftarU = document.getElementById('daftar-ustadz');
+      daftarU.innerHTML = basisData.pengaturan.daftarUstadz.map((u, idx) => `
+        <li class="px-4 py-2.5 flex items-center justify-between text-sm bg-white hover:bg-krem-50">
+          <span class="font-medium text-slate-700">${idx + 1}. ${u}</span>
+          <div class="flex items-center gap-1.5">
+            <button onclick="ubahUstadz(${idx})" class="px-2 py-1 text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 rounded-lg">Ubah</button>
+            <button onclick="hapusUstadz(${idx})" class="px-2 py-1 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg">Hapus</button>
+          </div>
+        </li>
+      `).join('');
+
+      // Daftar Jadwal
+      const daftarJ = document.getElementById('daftar-jadwal');
+      daftarJ.innerHTML = basisData.pengaturan.daftarJadwal.map((j, idx) => `
+        <li class="px-4 py-2.5 flex items-center justify-between text-sm bg-white hover:bg-krem-50">
+          <span class="font-medium text-slate-700">${j}</span>
+          <button onclick="hapusJadwal(${idx})" class="px-2 py-1 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg">Hapus</button>
+        </li>
+      `).join('');
+
+      // Daftar Waktu
+      const daftarW = document.getElementById('daftar-waktu');
+      daftarW.innerHTML = basisData.pengaturan.daftarWaktu.map((w, idx) => `
+        <li class="px-4 py-2.5 flex items-center justify-between text-sm bg-white hover:bg-krem-50">
+          <span class="font-medium text-slate-700">${w}</span>
+          <button onclick="hapusWaktu(${idx})" class="px-2 py-1 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg">Hapus</button>
+        </li>
+      `).join('');
+    }
+
+    function simpanPengaturanLembaga() {
+      basisData.pengaturan.namaLembaga = document.getElementById('atur-nama-lembaga').value.trim() || 'Bimbel Kawan Mengaji';
+      basisData.pengaturan.alamatLembaga = document.getElementById('atur-alamat-lembaga').value.trim();
+      basisData.pengaturan.iuranBawaan = parseInt(document.getElementById('atur-iuran-bawaan').value, 10) || 100000;
+      document.getElementById('iuran-tagihan').value = basisData.pengaturan.iuranBawaan;
+      document.getElementById('iuran-dibayar').value = basisData.pengaturan.iuranBawaan;
+      hitungRingkasanIuran();
+      simpanBasisData();
+      tampilkanNotifikasi('Identitas Bimbel Kawan Mengaji berhasil disimpan!');
+    }
+
+    function simpanUstadz(e) {
+      e.preventDefault();
+      const nama = document.getElementById('input-nama-ustadz').value.trim();
+      const indeksUbah = parseInt(document.getElementById('indeks-ubah-ustadz').value, 10);
+      if (!nama) return;
+
+      if (indeksUbah >= 0) {
+        basisData.pengaturan.daftarUstadz[indeksUbah] = nama;
+        document.getElementById('indeks-ubah-ustadz').value = -1;
+        document.getElementById('tombol-simpan-ustadz').textContent = 'Simpan Data';
+        tampilkanNotifikasi('Nama Ustadz/Ustadzah berhasil diperbarui!');
+      } else {
+        basisData.pengaturan.daftarUstadz.push(nama);
+        tampilkanNotifikasi('Ustadz/Ustadzah baru berhasil ditambahkan!');
+      }
+      document.getElementById('input-nama-ustadz').value = '';
+      simpanBasisData();
+      isiPilihanPengaturan();
+      tampilkanPengaturan();
+    }
+
+    function ubahUstadz(idx) {
+      document.getElementById('input-nama-ustadz').value = basisData.pengaturan.daftarUstadz[idx];
+      document.getElementById('indeks-ubah-ustadz').value = idx;
+      document.getElementById('tombol-simpan-ustadz').textContent = 'Perbarui Data';
+      document.getElementById('input-nama-ustadz').focus();
+    }
+
+    function hapusUstadz(idx) {
+      if (basisData.pengaturan.daftarUstadz.length <= 1) {
+        return tampilkanNotifikasi('Minimal harus tersedia 1 Ustadz/Ustadzah.', 'galat');
+      }
+      tampilkanKonfirmasi('Hapus Pengajar', `Hapus "${basisData.pengaturan.daftarUstadz[idx]}" dari daftar pengajar?`, () => {
+        basisData.pengaturan.daftarUstadz.splice(idx, 1);
+        simpanBasisData();
+        isiPilihanPengaturan();
+        tampilkanPengaturan();
+        tampilkanNotifikasi('Data pengajar telah dihapus.');
+      });
+    }
+
+    function tambahJadwal(e) {
+      e.preventDefault();
+      const nilai = document.getElementById('input-nama-jadwal').value.trim();
+      if (!nilai) return;
+      basisData.pengaturan.daftarJadwal.push(nilai);
+      document.getElementById('input-nama-jadwal').value = '';
+      simpanBasisData();
+      isiPilihanPengaturan();
+      tampilkanPengaturan();
+      tampilkanNotifikasi('Jadwal baru berhasil ditambahkan!');
+    }
+
+    function hapusJadwal(idx) {
+      if (basisData.pengaturan.daftarJadwal.length <= 1) return tampilkanNotifikasi('Minimal harus ada 1 jadwal.', 'galat');
+      basisData.pengaturan.daftarJadwal.splice(idx, 1);
+      simpanBasisData();
+      isiPilihanPengaturan();
+      tampilkanPengaturan();
+      tampilkanNotifikasi('Jadwal berhasil dihapus.');
+    }
+
+    function tambahWaktu(e) {
+      e.preventDefault();
+      const nilai = document.getElementById('input-nama-waktu').value.trim();
+      if (!nilai) return;
+      basisData.pengaturan.daftarWaktu.push(nilai);
+      document.getElementById('input-nama-waktu').value = '';
+      simpanBasisData();
+      isiPilihanPengaturan();
+      tampilkanPengaturan();
+      tampilkanNotifikasi('Waktu belajar baru berhasil ditambahkan!');
+    }
+
+    function hapusWaktu(idx) {
+      if (basisData.pengaturan.daftarWaktu.length <= 1) return tampilkanNotifikasi('Minimal harus ada 1 waktu belajar.', 'galat');
+      basisData.pengaturan.daftarWaktu.splice(idx, 1);
+      simpanBasisData();
+      isiPilihanPengaturan();
+      tampilkanPengaturan();
+      tampilkanNotifikasi('Waktu belajar berhasil dihapus.');
+    }
+
+    // ---------------------------------------------------------
+    // 5. BERANDA, CADANGKAN & PULIHKAN DATA
+    // ---------------------------------------------------------
+    function tampilkanBeranda() {
+      const hariIni = ambilTanggalHariIni();
+      const tanggalObj = new Date();
+      document.getElementById('tampilan-tanggal-beranda').textContent = tanggalObj.toLocaleDateString('id-ID', {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+      });
+
+      const papanContoh = document.getElementById('papan-data-contoh');
+      if (basisData.dataContohAktif) papanContoh.classList.remove('hidden');
+      else papanContoh.classList.add('hidden');
+
+      const aktif = basisData.santri.filter(s => s.status === 'Aktif');
+      const jmlIqro = aktif.filter(s => s.program === 'Iqro 1-6').length;
+      const jmlTahsin = aktif.filter(s => s.program === 'Tahsin').length;
+      const jmlTahfiz = aktif.filter(s => s.program === 'Tahfiz Juz 1-30').length;
+
+      document.getElementById('statistik-total-santri').textContent = aktif.length;
+      document.getElementById('statistik-rincian-santri').innerHTML = `
+        <span class="px-2 py-0.5 rounded-md bg-zamrud-50 text-zamrud-700 border border-zamrud-200">Iqro: ${jmlIqro}</span>
+        <span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200">Tahsin: ${jmlTahsin}</span>
+        <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200">Tahfiz: ${jmlTahfiz}</span>
+      `;
+
+      const absHariIni = basisData.absensi.filter(a => a.tanggal === hariIni);
+      const jmlHadir = absHariIni.filter(a => a.keterangan === 'Hadir').length;
+      const jmlIzin = absHariIni.filter(a => a.keterangan === 'Izin').length;
+      const jmlSakit = absHariIni.filter(a => a.keterangan === 'Sakit').length;
+      document.getElementById('statistik-hadir-hari-ini').textContent = jmlHadir;
+      document.getElementById('statistik-rincian-absensi').textContent = `Hadir: ${jmlHadir} | Izin: ${jmlIzin} | Sakit: ${jmlSakit}`;
+
+      const iqrHariIni = basisData.setoranIqro.filter(x => x.tanggal === hariIni).length;
+      const thsHariIni = basisData.setoranTahsin.filter(x => x.tanggal === hariIni).length;
+      const thfHariIni = basisData.setoranTahfiz.filter(x => x.tanggal === hariIni).length;
+      document.getElementById('statistik-setoran-hari-ini').textContent = iqrHariIni + thsHariIni + thfHariIni;
+      document.getElementById('statistik-rincian-setoran').textContent = `Iqro: ${iqrHariIni} | Tahsin: ${thsHariIni} | Tahfiz: ${thfHariIni}`;
+
+      const [tahunStr, bulanStr] = hariIni.split('-');
+      const bulanIniNama = NAMA_BULAN[parseInt(bulanStr, 10) - 1];
+      const tahunIniAngka = parseInt(tahunStr, 10);
+      const iuranBulanIni = basisData.iuran.filter(i => i.bulan === bulanIniNama && parseInt(i.tahun, 10) === tahunIniAngka);
+
+      const totalMasuk = iuranBulanIni.reduce((acc, cur) => acc + (Number(cur.dibayar) || 0), 0);
+      const totalBelumLunas = iuranBulanIni.reduce((acc, cur) => {
+        const wajib = Math.max(0, (Number(cur.tagihan) || 0) - (Number(cur.potongan) || 0));
+        const kurang = Math.max(0, wajib - (Number(cur.dibayar) || 0));
+        return acc + kurang;
+      }, 0);
+
+      document.getElementById('statistik-iuran-masuk').textContent = formatRupiah(totalMasuk);
+      document.getElementById('statistik-iuran-tunggakan').textContent = `Belum Lunas (${bulanIniNama}): ${formatRupiah(totalBelumLunas)}`;
+
+      // Gabungan setoran terbaru
+      const gabungan = [
+        ...basisData.setoranIqro.map(x => ({
+          tanggal: x.tanggal,
+          santriId: x.santriId,
+          program: 'Iqro 1-6',
+          capaian: `${x.jilid} (${x.halaman}) — Nilai: ${x.nilai}`,
+          status: x.status
+        })),
+        ...basisData.setoranTahsin.map(x => ({
+          tanggal: x.tanggal,
+          santriId: x.santriId,
+          program: 'Tahsin',
+          capaian: `${x.materi} — Nilai: ${x.nilai}`,
+          status: x.status
+        })),
+        ...basisData.setoranTahfiz.map(x => ({
+          tanggal: x.tanggal,
+          santriId: x.santriId,
+          program: 'Tahfiz Juz 1-30',
+          capaian: `Juz ${x.juz} • ${x.surah} (Ayat ${x.ayatAwal}-${x.ayatAkhir})`,
+          status: x.status
+        }))
+      ].sort((a, b) => b.tanggal.localeCompare(a.tanggal)).slice(0, 6);
+
+      const isiTabel = document.getElementById('tabel-setoran-terbaru-beranda');
+      if (gabungan.length === 0) {
+        isiTabel.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400 text-sm">Belum ada catatan setoran.</td></tr>`;
+      } else {
+        isiTabel.innerHTML = gabungan.map(item => {
+          const s = cariSantriDariId(item.santriId);
+          return `
+            <tr class="hover:bg-krem-50">
+              <td class="py-2.5 px-3 text-xs text-slate-500 whitespace-nowrap">${formatTanggalIndonesia(item.tanggal)}</td>
+              <td class="py-2.5 px-3 font-semibold text-slate-800">${s.nama}</td>
+              <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-md text-xs font-medium bg-zamrud-50 text-zamrud-700">${item.program}</span></td>
+              <td class="py-2.5 px-3 text-slate-600 text-xs">${item.capaian}</td>
+              <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">${item.status}</span></td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function cadangkanDataJSON() {
+      const teksJSON = JSON.stringify(basisData, null, 2);
+      const berkas = new Blob([teksJSON], { type: 'application/json' });
+      const tautan = document.createElement('a');
+      tautan.href = URL.createObjectURL(berkas);
+      tautan.download = `Cadangan_Bimbel_Kawan_Mengaji_${ambilTanggalHariIni()}.json`;
+      document.body.appendChild(tautan);
+      tautan.click();
+      document.body.removeChild(tautan);
+      URL.revokeObjectURL(tautan.href);
+      tampilkanNotifikasi('Berkas cadangan data (JSON) berhasil diunduh!');
+    }
+
+    function pulihkanDataJSON(acara) {
+      const berkas = acara.target.files[0];
+      if (!berkas) return;
+      const pembaca = new FileReader();
+      pembaca.onload = function (e) {
+        try {
+          const hasil = JSON.parse(e.target.result);
+          if (!hasil.santri || !hasil.pengaturan) {
+            throw new Error('Susunan berkas cadangan tidak sesuai.');
+          }
+          basisData = hasil;
+          simpanBasisData();
+          segarkanSemuaTampilan();
+          tampilkanNotifikasi('Seluruh data berhasil dipulihkan dari berkas JSON!');
+        } catch (galat) {
+          tampilkanNotifikasi('Gagal memulihkan data: ' + galat.message, 'galat');
+        }
+        acara.target.value = '';
+      };
+      pembaca.readAsText(berkas);
+    }
+
+    function konfirmasiAturUlangData() {
+      tampilkanKonfirmasi(
+        'Atur Ulang Data Contoh',
+        'Tindakan ini akan mengosongkan seluruh data contoh (santri, absensi, setoran, dan pembayaran iuran) agar Anda dapat mulai mencatat data asli Bimbel Kawan Mengaji dari awal. Daftar Ustadz/Ustadzah dan jadwal tetap tersimpan. Lanjutkan?',
+        () => {
+          basisData.dataContohAktif = false;
+          basisData.santri = [];
+          basisData.absensi = [];
+          basisData.setoranIqro = [];
+          basisData.setoranTahsin = [];
+          basisData.setoranTahfiz = [];
+          basisData.iuran = [];
+          simpanBasisData();
+          segarkanSemuaTampilan();
+          tampilkanNotifikasi('Data contoh berhasil dikosongkan. Silakan mulai mencatat data santri!');
+        }
+      );
+    }
+
+    // ---------------------------------------------------------
+    // 6. PENGELOLAAN DATA SANTRI
+    // ---------------------------------------------------------
+    function simpanDataSantri(e) {
+      e.preventDefault();
+      const id = document.getElementById('santri-id').value;
+      const dataSantri = {
+        id: id || 'snt-' + Date.now(),
+        nama: document.getElementById('santri-nama').value.trim(),
+        ortu: document.getElementById('santri-ortu').value.trim(),
+        wa: rapikanNomorWA(document.getElementById('santri-wa').value.trim()),
+        program: document.getElementById('santri-program').value,
+        jadwal: document.getElementById('santri-jadwal').value,
+        waktu: document.getElementById('santri-waktu').value,
+        ustadz: document.getElementById('santri-ustadz').value,
+        tglGabung: document.getElementById('santri-tgl-gabung').value,
+        status: document.getElementById('santri-status').value
+      };
+
+      if (id) {
+        const idx = basisData.santri.findIndex(s => s.id === id);
+        if (idx !== -1) basisData.santri[idx] = dataSantri;
+        tampilkanNotifikasi('Data santri berhasil diperbarui!');
+      } else {
+        basisData.santri.unshift(dataSantri);
+        basisData.dataContohAktif = false;
+        tampilkanNotifikasi('Data santri baru berhasil disimpan!');
+      }
+
+      simpanBasisData();
+      aturUlangFormSantri();
+      segarkanSemuaTampilan();
+    }
+
+    function ubahSantri(id) {
+      const s = basisData.santri.find(item => item.id === id);
+      if (!s) return;
+      document.getElementById('santri-id').value = s.id;
+      document.getElementById('santri-nama').value = s.nama;
+      document.getElementById('santri-ortu').value = s.ortu;
+      document.getElementById('santri-wa').value = s.wa;
+      document.getElementById('santri-program').value = s.program;
+      document.getElementById('santri-jadwal').value = s.jadwal;
+      document.getElementById('santri-waktu').value = s.waktu;
+      document.getElementById('santri-ustadz').value = s.ustadz || basisData.pengaturan.daftarUstadz[0];
+      document.getElementById('santri-tgl-gabung').value = s.tglGabung;
+      document.getElementById('santri-status').value = s.status;
+
+      document.getElementById('judul-form-santri').innerHTML = `<i class="fa-solid fa-user-pen text-amber-600"></i> Ubah Data Santri: ${s.nama}`;
+      document.getElementById('tombol-simpan-santri').innerHTML = `<i class="fa-solid fa-save"></i> Perbarui Data`;
+      document.getElementById('tombol-batal-ubah-santri').classList.remove('hidden');
+      document.getElementById('halaman-santri').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function aturUlangFormSantri() {
+      document.getElementById('form-santri').reset();
+      document.getElementById('santri-id').value = '';
+      document.getElementById('santri-tgl-gabung').value = ambilTanggalHariIni();
+      document.getElementById('judul-form-santri').innerHTML = `<i class="fa-solid fa-user-plus text-zamrud-600"></i> Tambah Data Santri Baru`;
+      document.getElementById('tombol-simpan-santri').innerHTML = `<i class="fa-solid fa-save"></i> Simpan Data`;
+      document.getElementById('tombol-batal-ubah-santri').classList.add('hidden');
+    }
+
+    function hapusSantri(id) {
+      const s = cariSantriDariId(id);
+      tampilkanKonfirmasi('Hapus Data Santri', `Apakah Anda yakin ingin menghapus data santri "${s.nama}"?`, () => {
+        basisData.santri = basisData.santri.filter(item => item.id !== id);
+        simpanBasisData();
+        segarkanSemuaTampilan();
+        tampilkanNotifikasi('Data santri telah dihapus.');
+      });
+    }
+
+    function tampilkanTabelSantri() {
+      const kataCari = (document.getElementById('cari-santri').value || '').toLowerCase();
+      const sProgram = document.getElementById('saring-santri-program').value;
+      const sJadwal = document.getElementById('saring-santri-jadwal').value;
+      const sStatus = document.getElementById('saring-santri-status').value;
+
+      const tersaring = basisData.santri.filter(s => {
+        const cocokTeks = s.nama.toLowerCase().includes(kataCari) || s.ortu.toLowerCase().includes(kataCari);
+        const cocokProgram = sProgram === 'SEMUA' || s.program === sProgram;
+        const cocokJadwal = sJadwal === 'SEMUA' || s.jadwal === sJadwal;
+        const cocokStatus = sStatus === 'SEMUA' || s.status === sStatus;
+        return cocokTeks && cocokProgram && cocokJadwal && cocokStatus;
+      });
+
+      const isiTabel = document.getElementById('tabel-santri-isi');
+      if (tersaring.length === 0) {
+        isiTabel.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">Tidak ditemukan data santri yang sesuai.</td></tr>`;
+        return;
+      }
+
+      isiTabel.innerHTML = tersaring.map(s => {
+        const warnaStatus = s.status === 'Aktif'
+          ? 'bg-zamrud-50 text-zamrud-700 border-zamrud-200'
+          : s.status === 'Lulus'
+            ? 'bg-sky-50 text-sky-700 border-sky-200'
+            : s.status === 'Cuti'
+              ? 'bg-amber-50 text-amber-700 border-amber-200'
+              : 'bg-slate-100 text-slate-600 border-slate-200';
+        return `
+          <tr class="hover:bg-krem-50 transition">
+            <td class="py-3 px-3 font-semibold text-slate-800">${s.nama}</td>
+            <td class="py-3 px-3">
+              <div class="text-slate-700 font-medium">${s.ortu}</div>
+              <a href="https://wa.me/${s.wa}" target="_blank" class="inline-flex items-center gap-1 text-xs text-zamrud-600 hover:underline">
+                <i class="fa-brands fa-whatsapp"></i> +${s.wa}
+              </a>
+            </td>
+            <td class="py-3 px-3">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-zamrud-50 text-zamrud-800 border border-zamrud-200">${s.program}</span>
+            </td>
+            <td class="py-3 px-3 text-xs text-slate-600">
+              <div class="font-semibold text-slate-700">${s.jadwal}</div>
+              <div>${s.waktu}</div>
+            </td>
+            <td class="py-3 px-3 text-xs text-slate-600">${s.ustadz || '-'}</td>
+            <td class="py-3 px-3 text-xs text-slate-500">${formatTanggalIndonesia(s.tglGabung)}</td>
+            <td class="py-3 px-3">
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold border ${warnaStatus}">${s.status}</span>
+            </td>
+            <td class="py-3 px-3 text-right whitespace-nowrap">
+              <button onclick="ubahSantri('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold mr-1 transition">
+                <i class="fa-solid fa-pen-to-square"></i> Ubah
+              </button>
+              <button onclick="hapusSantri('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
+                <i class="fa-solid fa-trash"></i> Hapus
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ---------------------------------------------------------
+    // 7. ABSENSI HARIAN (KELOMPOK & SATUAN)
+    // ---------------------------------------------------------
+    function muatDaftarAbsensiMassal() {
+      const tanggal = document.getElementById('absensi-tanggal').value || ambilTanggalHariIni();
+      const sJadwal = document.getElementById('absensi-saring-jadwal').value;
+      const sWaktu = document.getElementById('absensi-saring-waktu').value;
+
+      const daftar = basisData.santri.filter(s => {
+        if (s.status !== 'Aktif') return false;
+        const cocokJ = sJadwal === 'SEMUA' || s.jadwal === sJadwal;
+        const cocokW = sWaktu === 'SEMUA' || s.waktu === sWaktu;
+        return cocokJ && cocokW;
+      });
+
+      const wadah = document.getElementById('wadah-absensi-massal');
+      if (daftar.length === 0) {
+        wadah.innerHTML = `<div class="p-6 text-center text-sm text-slate-400">Tidak ada santri aktif pada jadwal atau waktu yang dipilih.</div>`;
+        return;
+      }
+
+      wadah.innerHTML = daftar.map(s => {
+        const sudahAda = basisData.absensi.find(a => a.santriId === s.id && a.tanggal === tanggal);
+        const ketSekarang = sudahAda ? sudahAda.keterangan : 'Hadir';
+        return `
+          <div class="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-krem-50 baris-absensi-massal" data-santri-id="${s.id}" data-jadwal="${s.jadwal}" data-waktu="${s.waktu}">
+            <div>
+              <div class="font-semibold text-sm text-slate-800">${s.nama} ${sudahAda ? '<span class="ml-1.5 text-[10px] px-2 py-0.5 rounded bg-sky-100 text-sky-700 font-semibold">Sudah tercatat</span>' : ''}</div>
+              <div class="text-xs text-slate-500">${s.program} • ${s.jadwal} • ${s.waktu}</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <select class="pilihan-ket-massal px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white focus:ring-2 focus:ring-zamrud-500">
+                <option value="Hadir" ${ketSekarang === 'Hadir' ? 'selected' : ''}>Hadir</option>
+                <option value="Izin" ${ketSekarang === 'Izin' ? 'selected' : ''}>Izin</option>
+                <option value="Sakit" ${ketSekarang === 'Sakit' ? 'selected' : ''}>Sakit</option>
+              </select>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function tandaiSemuaAbsensi(status) {
+      document.querySelectorAll('.pilihan-ket-massal').forEach(sel => sel.value = status);
+    }
+
+    function simpanAbsensiMassal() {
+      const tanggal = document.getElementById('absensi-tanggal').value;
+      const ustadz = document.getElementById('absensi-ustadz').value;
+      if (!tanggal) return tampilkanNotifikasi('Silakan pilih tanggal absensi terlebih dahulu.', 'galat');
+
+      const baris = document.querySelectorAll('.baris-absensi-massal');
+      if (baris.length === 0) return tampilkanNotifikasi('Tidak ada daftar santri untuk diabsen.', 'galat');
+
+      baris.forEach(item => {
+        const santriId = item.dataset.santriId;
+        const jadwal = item.dataset.jadwal;
+        const waktu = item.dataset.waktu;
+        const keterangan = item.querySelector('.pilihan-ket-massal').value;
+
+        const indeksAda = basisData.absensi.findIndex(a => a.santriId === santriId && a.tanggal === tanggal);
+        if (indeksAda !== -1) {
+          basisData.absensi[indeksAda].keterangan = keterangan;
+          basisData.absensi[indeksAda].ustadz = ustadz;
+          basisData.absensi[indeksAda].jadwal = jadwal;
+          basisData.absensi[indeksAda].waktu = waktu;
+        } else {
+          basisData.absensi.unshift({
+            id: 'abs-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+            santriId,
+            tanggal,
+            jadwal,
+            waktu,
+            ustadz,
+            keterangan
+          });
+        }
+      });
+
+      simpanBasisData();
+      muatDaftarAbsensiMassal();
+      tampilkanRiwayatAbsensi();
+      tampilkanBeranda();
+      tampilkanNotifikasi(`Absensi untuk ${baris.length} santri pada ${formatTanggalIndonesia(tanggal)} berhasil disimpan!`);
+    }
+
+    function simpanAbsensiSatuan(e) {
+      e.preventDefault();
+      const santriId = document.getElementById('satuan-absensi-santri').value;
+      const tanggal = document.getElementById('satuan-absensi-tanggal').value;
+      const keterangan = document.getElementById('satuan-absensi-ket').value;
+      const ustadz = document.getElementById('satuan-absensi-ustadz').value;
+
+      if (!santriId) return tampilkanNotifikasi('Pilih nama santri terlebih dahulu.', 'galat');
+      const s = cariSantriDariId(santriId);
+
+      const indeksAda = basisData.absensi.findIndex(a => a.santriId === santriId && a.tanggal === tanggal);
+      if (indeksAda !== -1) {
+        basisData.absensi[indeksAda].keterangan = keterangan;
+        basisData.absensi[indeksAda].ustadz = ustadz;
+      } else {
+        basisData.absensi.unshift({
+          id: 'abs-' + Date.now(),
+          santriId,
+          tanggal,
+          jadwal: s.jadwal,
+          waktu: s.waktu,
+          ustadz,
+          keterangan
+        });
+      }
+
+      simpanBasisData();
+      muatDaftarAbsensiMassal();
+      tampilkanRiwayatAbsensi();
+      tampilkanBeranda();
+      tampilkanNotifikasi(`Absensi ${s.nama} (${keterangan}) berhasil disimpan!`);
+    }
+
+    function ubahAbsensi(id) {
+      const item = basisData.absensi.find(a => a.id === id);
+      if (!item) return;
+      const santri = cariSantriDariId(item.santriId);
+      document.getElementById('ubah-absensi-id').value = item.id;
+      document.getElementById('ubah-absensi-nama').value = santri.nama;
+      document.getElementById('ubah-absensi-tanggal').value = item.tanggal;
+      document.getElementById('ubah-absensi-jadwal').value = item.jadwal;
+      document.getElementById('ubah-absensi-waktu').value = item.waktu;
+      document.getElementById('ubah-absensi-ustadz').value = item.ustadz;
+      document.getElementById('ubah-absensi-ket').value = item.keterangan;
+
+      const kotak = document.getElementById('kotak-ubah-absensi');
+      kotak.classList.remove('hidden');
+      kotak.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function batalUbahAbsensi() {
+      document.getElementById('kotak-ubah-absensi').classList.add('hidden');
+    }
+
+    function perbaruiDataAbsensi(e) {
+      e.preventDefault();
+      const id = document.getElementById('ubah-absensi-id').value;
+      const idx = basisData.absensi.findIndex(a => a.id === id);
+      if (idx === -1) return;
+
+      basisData.absensi[idx].tanggal = document.getElementById('ubah-absensi-tanggal').value;
+      basisData.absensi[idx].jadwal = document.getElementById('ubah-absensi-jadwal').value;
+      basisData.absensi[idx].waktu = document.getElementById('ubah-absensi-waktu').value;
+      basisData.absensi[idx].ustadz = document.getElementById('ubah-absensi-ustadz').value;
+      basisData.absensi[idx].keterangan = document.getElementById('ubah-absensi-ket').value;
+
+      simpanBasisData();
+      batalUbahAbsensi();
+      muatDaftarAbsensiMassal();
+      tampilkanRiwayatAbsensi();
+      tampilkanBeranda();
+      tampilkanNotifikasi('Catatan absensi berhasil diperbarui!');
+    }
+
+    function hapusAbsensi(id) {
+      tampilkanKonfirmasi('Hapus Catatan Absensi', 'Apakah Anda yakin ingin menghapus catatan absensi ini?', () => {
+        basisData.absensi = basisData.absensi.filter(a => a.id !== id);
+        simpanBasisData();
+        muatDaftarAbsensiMassal();
+        tampilkanRiwayatAbsensi();
+        tampilkanBeranda();
+        tampilkanNotifikasi('Catatan absensi telah dihapus.');
+      });
+    }
+
+    function tampilkanRiwayatAbsensi() {
+      const saringTanggal = document.getElementById('riwayat-absensi-tanggal').value;
+      let daftar = [...basisData.absensi].sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+      if (saringTanggal) {
+        daftar = daftar.filter(a => a.tanggal === saringTanggal);
+      }
+
+      const isiTabel = document.getElementById('tabel-absensi-isi');
+      if (daftar.length === 0) {
+        isiTabel.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada riwayat absensi tercatat.</td></tr>`;
+        return;
+      }
+
+      isiTabel.innerHTML = daftar.map(a => {
+        const s = cariSantriDariId(a.santriId);
+        const warnaKet = a.keterangan === 'Hadir'
+          ? 'bg-zamrud-50 text-zamrud-700 border-zamrud-200'
+          : a.keterangan === 'Izin'
+            ? 'bg-amber-50 text-amber-700 border-amber-200'
+            : 'bg-rose-50 text-rose-700 border-rose-200';
+        return `
+          <tr class="hover:bg-krem-50">
+            <td class="py-3 px-3 text-xs text-slate-600 whitespace-nowrap">${formatTanggalIndonesia(a.tanggal)}</td>
+            <td class="py-3 px-3 font-semibold text-slate-800">${s.nama}</td>
+            <td class="py-3 px-3 text-xs text-slate-600">${a.jadwal} • ${a.waktu}</td>
+            <td class="py-3 px-3 text-xs text-slate-600">${a.ustadz}</td>
+            <td class="py-3 px-3"><span class="px-2.5 py-1 rounded-full text-xs font-semibold border ${warnaKet}">${a.keterangan}</span></td>
+            <td class="py-3 px-3 text-right whitespace-nowrap">
+              <button onclick="ubahAbsensi('${a.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold mr-1">
+                <i class="fa-solid fa-pen-to-square"></i> Ubah
+              </button>
+              <button onclick="hapusAbsensi('${a.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold">
+                <i class="fa-solid fa-trash"></i> Hapus
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ---------------------------------------------------------
+    // 8. SETORAN & PENILAIAN HARIAN (IQRO, TAHSIN, TAHFIZ)
+    // ---------------------------------------------------------
+    function pilihTabSetoran(namaTab) {
+      document.querySelectorAll('.panel-setoran').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`panel-setoran-${namaTab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tombol-tab-setoran').forEach(tombol => {
+        tombol.classList.remove('bg-zamrud-600', 'text-white', 'shadow-sm');
+        tombol.classList.add('text-slate-600', 'hover:bg-krem-100');
+      });
+      const tombolAktif = document.getElementById(`tombol-tab-${namaTab}`);
+      tombolAktif.classList.add('bg-zamrud-600', 'text-white', 'shadow-sm');
+      tombolAktif.classList.remove('text-slate-600', 'hover:bg-krem-100');
+    }
+
+    // --- 8A. PENILAIAN IQRO 1-6 ---
+    function perbaruiLencanaKKMIqro() {
+      const nilai = parseInt(document.getElementById('iqro-nilai').value, 10) || 0;
+      const lencana = document.getElementById('lencana-kkm-iqro');
+      if (nilai >= 70) {
+        lencana.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-zamrud-100 text-zamrud-800';
+        lencana.textContent = 'KKM: 70 (Lulus KKM)';
+      } else {
+        lencana.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800';
+        lencana.textContent = 'KKM: 70 (Di Bawah KKM)';
+      }
+    }
+
+    function simpanDataIqro(e) {
+      e.preventDefault();
+      const id = document.getElementById('iqro-id').value;
+      const dataIqro = {
+        id: id || 'iqr-' + Date.now(),
+        santriId: document.getElementById('iqro-santri').value,
+        tanggal: document.getElementById('iqro-tanggal').value,
+        pertemuan: parseInt(document.getElementById('iqro-pertemuan').value, 10) || 1,
+        jilid: document.getElementById('iqro-jilid').value,
+        halaman: document.getElementById('iqro-halaman').value.trim(),
+        nilai: parseInt(document.getElementById('iqro-nilai').value, 10) || 0,
+        materi: document.getElementById('iqro-materi').value.trim(),
+        status: document.getElementById('iqro-status').value,
+        ustadz: document.getElementById('iqro-ustadz').value,
+        catatan: document.getElementById('iqro-catatan').value.trim()
+      };
+
+      if (!dataIqro.santriId) return tampilkanNotifikasi('Pilih nama santri terlebih dahulu.', 'galat');
+
+      if (id) {
+        const idx = basisData.setoranIqro.findIndex(x => x.id === id);
+        if (idx !== -1) basisData.setoranIqro[idx] = dataIqro;
+        tampilkanNotifikasi('Perkembangan Iqro berhasil diperbarui!');
+      } else {
+        basisData.setoranIqro.unshift(dataIqro);
+        tampilkanNotifikasi('Perkembangan Iqro berhasil disimpan!');
+      }
+
+      simpanBasisData();
+      aturUlangFormIqro();
+      tampilkanTabelIqro();
+      tampilkanBeranda();
+    }
+
+    function ubahIqro(id) {
+      const x = basisData.setoranIqro.find(item => item.id === id);
+      if (!x) return;
+      document.getElementById('iqro-khusus-program').checked = false;
+      isiDropdownSantri();
+
+      document.getElementById('iqro-id').value = x.id;
+      document.getElementById('iqro-santri').value = x.santriId;
+      document.getElementById('iqro-tanggal').value = x.tanggal;
+      document.getElementById('iqro-pertemuan').value = x.pertemuan;
+      document.getElementById('iqro-jilid').value = x.jilid;
+      document.getElementById('iqro-halaman').value = x.halaman;
+      document.getElementById('iqro-nilai').value = x.nilai;
+      document.getElementById('iqro-materi').value = x.materi;
+      document.getElementById('iqro-status').value = x.status;
+      document.getElementById('iqro-ustadz').value = x.ustadz;
+      document.getElementById('iqro-catatan').value = x.catatan;
+      perbaruiLencanaKKMIqro();
+
+      document.getElementById('judul-form-iqro').innerHTML = `<i class="fa-solid fa-pen-to-square text-amber-600"></i> Ubah Setoran Iqro`;
+      document.getElementById('tombol-simpan-iqro').innerHTML = `<i class="fa-solid fa-save"></i> Perbarui Data`;
+      document.getElementById('batal-ubah-iqro').classList.remove('hidden');
+      document.getElementById('panel-setoran-iqro').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function aturUlangFormIqro() {
+      document.getElementById('form-iqro').reset();
+      document.getElementById('iqro-id').value = '';
+      document.getElementById('iqro-tanggal').value = ambilTanggalHariIni();
+      document.getElementById('iqro-nilai').value = 80;
+      perbaruiLencanaKKMIqro();
+      document.getElementById('judul-form-iqro').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-zamrud-500"></span> Pencatatan Setoran & Penilaian Iqro 1-6 (KKM: 70)`;
+      document.getElementById('tombol-simpan-iqro').innerHTML = `<i class="fa-solid fa-save"></i> Simpan Perkembangan`;
+      document.getElementById('batal-ubah-iqro').classList.add('hidden');
+      isiDropdownSantri();
+    }
+
+    function hapusIqro(id) {
+      tampilkanKonfirmasi('Hapus Setoran Iqro', 'Apakah Anda yakin ingin menghapus catatan setoran Iqro ini?', () => {
+        basisData.setoranIqro = basisData.setoranIqro.filter(x => x.id !== id);
+        simpanBasisData();
+        tampilkanTabelIqro();
+        tampilkanBeranda();
+        tampilkanNotifikasi('Catatan setoran Iqro telah dihapus.');
+      });
+    }
+
+    function tampilkanTabelIqro() {
+      const isiTabel = document.getElementById('tabel-iqro-isi');
+      const daftar = [...basisData.setoranIqro].sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+      if (daftar.length === 0) {
+        isiTabel.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">Belum ada setoran Iqro tercatat.</td></tr>`;
+        return;
+      }
+      isiTabel.innerHTML = daftar.map(x => {
+        const s = cariSantriDariId(x.santriId);
+        const lulus = x.nilai >= 70;
+        return `
+          <tr class="hover:bg-krem-50">
+            <td class="py-3 px-3 text-xs whitespace-nowrap">
+              <div class="font-semibold text-slate-700">${formatTanggalIndonesia(x.tanggal)}</div>
+              <div class="text-slate-500">Pertemuan ke-${x.pertemuan}</div>
+            </td>
+            <td class="py-3 px-3 font-semibold text-slate-800">${s.nama}</td>
+            <td class="py-3 px-3 text-xs">
+              <span class="font-bold text-zamrud-700">${x.jilid}</span><br/>
+              <span class="text-slate-600">${x.halaman}</span>
+            </td>
+            <td class="py-3 px-3 text-xs text-slate-700 max-w-[180px]">${x.materi}</td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${lulus ? 'bg-zamrud-50 text-zamrud-700 border border-zamrud-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">
+                ${x.nilai} (${lulus ? 'Lulus KKM' : 'Di Bawah KKM'})
+              </span>
+            </td>
+            <td class="py-3 px-3"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">${x.status}</span></td>
+            <td class="py-3 px-3 text-xs text-slate-600 max-w-[200px]">
+              <div class="italic">"${x.catatan || '-'}"</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Oleh: ${x.ustadz}</div>
+            </td>
+            <td class="py-3 px-3 text-right whitespace-nowrap">
+              <button onclick="ubahIqro('${x.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold mr-1"><i class="fa-solid fa-pen-to-square"></i> Ubah</button>
+              <button onclick="hapusIqro('${x.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold"><i class="fa-solid fa-trash"></i> Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // --- 8B. PENILAIAN TAHSIN ---
+    function hitungRataRataTahsin() {
+      const m = parseFloat(document.getElementById('tahsin-makhraj').value) || 0;
+      const t = parseFloat(document.getElementById('tahsin-tajwid').value) || 0;
+      const k = parseFloat(document.getElementById('tahsin-kelancaran').value) || 0;
+      document.getElementById('tahsin-nilai').value = Math.round((m + t + k) / 3);
+    }
+
+    function simpanDataTahsin(e) {
+      e.preventDefault();
+      const id = document.getElementById('tahsin-id').value;
+      const dataTahsin = {
+        id: id || 'ths-' + Date.now(),
+        santriId: document.getElementById('tahsin-santri').value,
+        tanggal: document.getElementById('tahsin-tanggal').value,
+        pertemuan: parseInt(document.getElementById('tahsin-pertemuan').value, 10) || 1,
+        materi: document.getElementById('tahsin-materi').value.trim(),
+        makhraj: parseInt(document.getElementById('tahsin-makhraj').value, 10) || 0,
+        tajwid: parseInt(document.getElementById('tahsin-tajwid').value, 10) || 0,
+        kelancaran: parseInt(document.getElementById('tahsin-kelancaran').value, 10) || 0,
+        nilai: parseInt(document.getElementById('tahsin-nilai').value, 10) || 0,
+        status: document.getElementById('tahsin-status').value,
+        ustadz: document.getElementById('tahsin-ustadz').value,
+        catatan: document.getElementById('tahsin-catatan').value.trim()
+      };
+
+      if (!dataTahsin.santriId) return tampilkanNotifikasi('Pilih nama santri terlebih dahulu.', 'galat');
+
+      if (id) {
+        const idx = basisData.setoranTahsin.findIndex(x => x.id === id);
+        if (idx !== -1) basisData.setoranTahsin[idx] = dataTahsin;
+        tampilkanNotifikasi('Penilaian Tahsin berhasil diperbarui!');
+      } else {
+        basisData.setoranTahsin.unshift(dataTahsin);
+        tampilkanNotifikasi('Perkembangan Tahsin berhasil disimpan!');
+      }
+
+      simpanBasisData();
+      aturUlangFormTahsin();
+      tampilkanTabelTahsin();
+      tampilkanBeranda();
+    }
+
+    function ubahTahsin(id) {
+      const x = basisData.setoranTahsin.find(item => item.id === id);
+      if (!x) return;
+      document.getElementById('tahsin-khusus-program').checked = false;
+      isiDropdownSantri();
+
+      document.getElementById('tahsin-id').value = x.id;
+      document.getElementById('tahsin-santri').value = x.santriId;
+      document.getElementById('tahsin-tanggal').value = x.tanggal;
+      document.getElementById('tahsin-pertemuan').value = x.pertemuan;
+      document.getElementById('tahsin-materi').value = x.materi;
+      document.getElementById('tahsin-makhraj').value = x.makhraj;
+      document.getElementById('tahsin-tajwid').value = x.tajwid;
+      document.getElementById('tahsin-kelancaran').value = x.kelancaran;
+      document.getElementById('tahsin-nilai').value = x.nilai;
+      document.getElementById('tahsin-status').value = x.status;
+      document.getElementById('tahsin-ustadz').value = x.ustadz;
+      document.getElementById('tahsin-catatan').value = x.catatan;
+
+      document.getElementById('judul-form-tahsin').innerHTML = `<i class="fa-solid fa-pen-to-square text-amber-600"></i> Ubah Penilaian Tahsin`;
+      document.getElementById('tombol-simpan-tahsin').innerHTML = `<i class="fa-solid fa-save"></i> Perbarui Data`;
+      document.getElementById('batal-ubah-tahsin').classList.remove('hidden');
+      document.getElementById('panel-setoran-tahsin').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function aturUlangFormTahsin() {
+      document.getElementById('form-tahsin').reset();
+      document.getElementById('tahsin-id').value = '';
+      document.getElementById('tahsin-tanggal').value = ambilTanggalHariIni();
+      document.getElementById('judul-form-tahsin').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span> Pencatatan Setoran & Penilaian Tahsin`;
+      document.getElementById('tombol-simpan-tahsin').innerHTML = `<i class="fa-solid fa-save"></i> Simpan Perkembangan`;
+      document.getElementById('batal-ubah-tahsin').classList.add('hidden');
+      isiDropdownSantri();
+    }
+
+    function hapusTahsin(id) {
+      tampilkanKonfirmasi('Hapus Penilaian Tahsin', 'Apakah Anda yakin ingin menghapus catatan penilaian Tahsin ini?', () => {
+        basisData.setoranTahsin = basisData.setoranTahsin.filter(x => x.id !== id);
+        simpanBasisData();
+        tampilkanTabelTahsin();
+        tampilkanBeranda();
+        tampilkanNotifikasi('Catatan penilaian Tahsin telah dihapus.');
+      });
+    }
+
+    function tampilkanTabelTahsin() {
+      const isiTabel = document.getElementById('tabel-tahsin-isi');
+      const daftar = [...basisData.setoranTahsin].sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+      if (daftar.length === 0) {
+        isiTabel.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">Belum ada penilaian Tahsin tercatat.</td></tr>`;
+        return;
+      }
+      isiTabel.innerHTML = daftar.map(x => {
+        const s = cariSantriDariId(x.santriId);
+        return `
+          <tr class="hover:bg-krem-50">
+            <td class="py-3 px-3 text-xs whitespace-nowrap">
+              <div class="font-semibold text-slate-700">${formatTanggalIndonesia(x.tanggal)}</div>
+              <div class="text-slate-500">Pertemuan ke-${x.pertemuan}</div>
+            </td>
+            <td class="py-3 px-3 font-semibold text-slate-800">${s.nama}</td>
+            <td class="py-3 px-3 text-xs text-slate-700 max-w-[180px]">${x.materi}</td>
+            <td class="py-3 px-3 text-xs text-slate-600 whitespace-nowrap">
+              Makhraj: <b>${x.makhraj}</b><br/>Tajwid: <b>${x.tajwid}</b> | Lancar: <b>${x.kelancaran}</b>
+            </td>
+            <td class="py-3 px-3"><span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-50 text-sky-800 border border-sky-200">${x.nilai}</span></td>
+            <td class="py-3 px-3"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-zamrud-50 text-zamrud-800 border border-zamrud-200">${x.status}</span></td>
+            <td class="py-3 px-3 text-xs text-slate-600 max-w-[200px]">
+              <div class="italic">"${x.catatan || '-'}"</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Oleh: ${x.ustadz}</div>
+            </td>
+            <td class="py-3 px-3 text-right whitespace-nowrap">
+              <button onclick="ubahTahsin('${x.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold mr-1"><i class="fa-solid fa-pen-to-square"></i> Ubah</button>
+              <button onclick="hapusTahsin('${x.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold"><i class="fa-solid fa-trash"></i> Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // --- 8C. TAHFIZ JUZ 1-30 ---
+    function hitungRataRataTahfiz() {
+      const m = parseFloat(document.getElementById('tahfiz-makhraj').value) || 0;
+      const t = parseFloat(document.getElementById('tahfiz-tajwid').value) || 0;
+      const k = parseFloat(document.getElementById('tahfiz-kelancaran').value) || 0;
+      document.getElementById('tahfiz-nilai').value = Math.round((m + t + k) / 3);
+    }
+
+    function simpanDataTahfiz(e) {
+      e.preventDefault();
+      const id = document.getElementById('tahfiz-id').value;
+      const m = parseInt(document.getElementById('tahfiz-makhraj').value, 10) || 0;
+      const t = parseInt(document.getElementById('tahfiz-tajwid').value, 10) || 0;
+      const k = parseInt(document.getElementById('tahfiz-kelancaran').value, 10) || 0;
+
+      const dataTahfiz = {
+        id: id || 'thf-' + Date.now(),
+        santriId: document.getElementById('tahfiz-santri').value,
+        tanggal: document.getElementById('tahfiz-tanggal').value,
+        juz: parseInt(document.getElementById('tahfiz-juz').value, 10) || 30,
+        surah: document.getElementById('tahfiz-surah').value,
+        ayatAwal: parseInt(document.getElementById('tahfiz-ayat-awal').value, 10) || 1,
+        ayatAkhir: parseInt(document.getElementById('tahfiz-ayat-akhir').value, 10) || 1,
+        makhraj: m,
+        tajwid: t,
+        kelancaran: k,
+        nilai: Math.round((m + t + k) / 3),
+        status: document.getElementById('tahfiz-status').value,
+        ustadz: document.getElementById('tahfiz-ustadz').value,
+        catatan: document.getElementById('tahfiz-catatan').value.trim()
+      };
+
+      if (!dataTahfiz.santriId) return tampilkanNotifikasi('Pilih nama santri terlebih dahulu.', 'galat');
+
+      if (id) {
+        const idx = basisData.setoranTahfiz.findIndex(x => x.id === id);
+        if (idx !== -1) basisData.setoranTahfiz[idx] = dataTahfiz;
+        tampilkanNotifikasi('Setoran Tahfiz berhasil diperbarui!');
+      } else {
+        basisData.setoranTahfiz.unshift(dataTahfiz);
+        tampilkanNotifikasi('Setoran Tahfiz berhasil disimpan!');
+      }
+
+      simpanBasisData();
+      aturUlangFormTahfiz();
+      tampilkanTabelTahfiz();
+      tampilkanBeranda();
+    }
+
+    function ubahTahfiz(id) {
+      const x = basisData.setoranTahfiz.find(item => item.id === id);
+      if (!x) return;
+      document.getElementById('tahfiz-khusus-program').checked = false;
+      isiDropdownSantri();
+
+      document.getElementById('tahfiz-id').value = x.id;
+      document.getElementById('tahfiz-santri').value = x.santriId;
+      document.getElementById('tahfiz-tanggal').value = x.tanggal;
+      document.getElementById('tahfiz-juz').value = x.juz;
+      document.getElementById('tahfiz-surah').value = x.surah;
+      document.getElementById('tahfiz-ayat-awal').value = x.ayatAwal;
+      document.getElementById('tahfiz-ayat-akhir').value = x.ayatAkhir;
+      document.getElementById('tahfiz-makhraj').value = x.makhraj;
+      document.getElementById('tahfiz-tajwid').value = x.tajwid;
+      document.getElementById('tahfiz-kelancaran').value = x.kelancaran;
+      hitungRataRataTahfiz();
+      document.getElementById('tahfiz-status').value = x.status;
+      document.getElementById('tahfiz-ustadz').value = x.ustadz;
+      document.getElementById('tahfiz-catatan').value = x.catatan;
+
+      document.getElementById('judul-form-tahfiz').innerHTML = `<i class="fa-solid fa-pen-to-square text-amber-600"></i> Ubah Setoran Tahfiz`;
+      document.getElementById('tombol-simpan-tahfiz').innerHTML = `<i class="fa-solid fa-save"></i> Perbarui Data`;
+      document.getElementById('batal-ubah-tahfiz').classList.remove('hidden');
+      document.getElementById('panel-setoran-tahfiz').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function aturUlangFormTahfiz() {
+      document.getElementById('form-tahfiz').reset();
+      document.getElementById('tahfiz-id').value = '';
+      document.getElementById('tahfiz-tanggal').value = ambilTanggalHariIni();
+      document.getElementById('tahfiz-juz').value = 30;
+      document.getElementById('tahfiz-surah').value = "78. An-Naba'";
+      hitungRataRataTahfiz();
+      document.getElementById('judul-form-tahfiz').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Pencatatan Setoran Tahfiz Juz 1-30`;
+      document.getElementById('tombol-simpan-tahfiz').innerHTML = `<i class="fa-solid fa-save"></i> Simpan Setoran Tahfiz`;
+      document.getElementById('batal-ubah-tahfiz').classList.add('hidden');
+      isiDropdownSantri();
+    }
+
+    function hapusTahfiz(id) {
+      tampilkanKonfirmasi('Hapus Setoran Tahfiz', 'Apakah Anda yakin ingin menghapus catatan setoran Tahfiz ini?', () => {
+        basisData.setoranTahfiz = basisData.setoranTahfiz.filter(x => x.id !== id);
+        simpanBasisData();
+        tampilkanTabelTahfiz();
+        tampilkanBeranda();
+        tampilkanNotifikasi('Catatan setoran Tahfiz telah dihapus.');
+      });
+    }
+
+    function tampilkanTabelTahfiz() {
+      const isiTabel = document.getElementById('tabel-tahfiz-isi');
+      const daftar = [...basisData.setoranTahfiz].sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+      if (daftar.length === 0) {
+        isiTabel.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada setoran Tahfiz tercatat.</td></tr>`;
+        return;
+      }
+      isiTabel.innerHTML = daftar.map(x => {
+        const s = cariSantriDariId(x.santriId);
+        const rata = x.nilai || Math.round(((Number(x.makhraj)||0) + (Number(x.tajwid)||0) + (Number(x.kelancaran)||0)) / 3);
+        return `
+          <tr class="hover:bg-krem-50">
+            <td class="py-3 px-3 text-xs text-slate-600 whitespace-nowrap">${formatTanggalIndonesia(x.tanggal)}</td>
+            <td class="py-3 px-3 font-semibold text-slate-800">${s.nama}</td>
+            <td class="py-3 px-3 text-xs">
+              <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">Juz ${x.juz}</span>
+              <div class="font-semibold text-slate-700 mt-1">${x.surah} : Ayat ${x.ayatAwal} - ${x.ayatAkhir}</div>
+            </td>
+            <td class="py-3 px-3 text-xs text-slate-600">
+              <div>Makhraj: <b>${x.makhraj}</b> | Tajwid: <b>${x.tajwid}</b></div>
+              <div>Kelancaran: <b>${x.kelancaran}</b> (Rata-rata: <b>${rata}</b>)</div>
+            </td>
+            <td class="py-3 px-3"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-zamrud-50 text-zamrud-800 border border-zamrud-200">${x.status}</span></td>
+            <td class="py-3 px-3 text-xs text-slate-600 max-w-[200px]">
+              <div class="italic">"${x.catatan || '-'}"</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Oleh: ${x.ustadz}</div>
+            </td>
+            <td class="py-3 px-3 text-right whitespace-nowrap">
+              <button onclick="ubahTahfiz('${x.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold mr-1"><i class="fa-solid fa-pen-to-square"></i> Ubah</button>
+              <button onclick="hapusTahfiz('${x.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold"><i class="fa-solid fa-trash"></i> Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ---------------------------------------------------------
+    // 9. PEMBAYARAN IURAN & BUKTI PEMBAYARAN WHATSAPP
+    // ---------------------------------------------------------
+    function hitungRingkasanIuran() {
+      const tagihan = parseInt(document.getElementById('iuran-tagihan').value, 10) || 0;
+      const potongan = parseInt(document.getElementById('iuran-potongan').value, 10) || 0;
+      const dibayar = parseInt(document.getElementById('iuran-dibayar').value, 10) || 0;
+
+      const wajibBayar = Math.max(0, tagihan - potongan);
+      document.getElementById('tampilan-wajib-iuran').textContent = formatRupiah(wajibBayar);
+
+      const statusEl = document.getElementById('pratinjau-status-iuran');
+      if (dibayar >= wajibBayar) {
+        statusEl.innerHTML = `Status: <span class="text-zamrud-600">Lunas</span>`;
+      } else {
+        statusEl.innerHTML = `Status: <span class="text-rose-600">Belum Lunas (Sisa ${formatRupiah(wajibBayar - dibayar)})</span>`;
+      }
+    }
+
+    function simpanDataIuran(e) {
+      e.preventDefault();
+      const id = document.getElementById('iuran-id').value;
+      const dataIuran = {
+        id: id || 'iur-' + Date.now(),
+        santriId: document.getElementById('iuran-santri').value,
+        bulan: document.getElementById('iuran-bulan').value,
+        tahun: parseInt(document.getElementById('iuran-tahun').value, 10) || 2026,
+        tagihan: parseInt(document.getElementById('iuran-tagihan').value, 10) || 0,
+        potongan: parseInt(document.getElementById('iuran-potongan').value, 10) || 0,
+        dibayar: parseInt(document.getElementById('iuran-dibayar').value, 10) || 0,
+        tanggal: document.getElementById('iuran-tanggal').value,
+        metode: document.getElementById('iuran-metode').value,
+        catatan: document.getElementById('iuran-catatan').value.trim()
+      };
+
+      if (!dataIuran.santriId) return tampilkanNotifikasi('Pilih nama santri terlebih dahulu.', 'galat');
+
+      if (id) {
+        const idx = basisData.iuran.findIndex(x => x.id === id);
+        if (idx !== -1) basisData.iuran[idx] = dataIuran;
+        tampilkanNotifikasi('Catatan pembayaran iuran berhasil diperbarui!');
+      } else {
+        basisData.iuran.unshift(dataIuran);
+        tampilkanNotifikasi('Pembayaran iuran berhasil disimpan!');
+      }
+
+      simpanBasisData();
+      aturUlangFormIuran();
+      tampilkanTabelIuran();
+      tampilkanBeranda();
+    }
+
+    function ubahIuran(id) {
+      const x = basisData.iuran.find(item => item.id === id);
+      if (!x) return;
+      document.getElementById('iuran-id').value = x.id;
+      document.getElementById('iuran-santri').value = x.santriId;
+      document.getElementById('iuran-bulan').value = x.bulan;
+      document.getElementById('iuran-tahun').value = x.tahun;
+      document.getElementById('iuran-tagihan').value = x.tagihan;
+      document.getElementById('iuran-potongan').value = x.potongan;
+      document.getElementById('iuran-dibayar').value = x.dibayar;
+      document.getElementById('iuran-tanggal').value = x.tanggal;
+      document.getElementById('iuran-metode').value = x.metode;
+      document.getElementById('iuran-catatan').value = x.catatan || '';
+      hitungRingkasanIuran();
+
+      document.getElementById('judul-form-iuran').innerHTML = `<i class="fa-solid fa-pen-to-square text-amber-600"></i> Ubah Pembayaran Iuran`;
+      document.getElementById('tombol-simpan-iuran').innerHTML = `<i class="fa-solid fa-save"></i> Perbarui Data`;
+      document.getElementById('batal-ubah-iuran').classList.remove('hidden');
+      document.getElementById('halaman-iuran').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function aturUlangFormIuran() {
+      document.getElementById('form-iuran').reset();
+      document.getElementById('iuran-id').value = '';
+      document.getElementById('iuran-tanggal').value = ambilTanggalHariIni();
+      document.getElementById('iuran-tagihan').value = basisData.pengaturan.iuranBawaan || 100000;
+      document.getElementById('iuran-potongan').value = 0;
+      document.getElementById('iuran-dibayar').value = basisData.pengaturan.iuranBawaan || 100000;
+      document.getElementById('iuran-bulan').value = NAMA_BULAN[new Date().getMonth()];
+      document.getElementById('iuran-tahun').value = new Date().getFullYear();
+      hitungRingkasanIuran();
+
+      document.getElementById('judul-form-iuran').innerHTML = `<i class="fa-solid fa-receipt text-zamrud-600"></i> Pencatatan Pembayaran Iuran`;
+      document.getElementById('tombol-simpan-iuran').innerHTML = `<i class="fa-solid fa-save"></i> Simpan Data`;
+      document.getElementById('batal-ubah-iuran').classList.add('hidden');
+    }
+
+    function hapusIuran(id) {
+      tampilkanKonfirmasi('Hapus Pembayaran Iuran', 'Apakah Anda yakin ingin menghapus catatan pembayaran iuran ini?', () => {
+        basisData.iuran = basisData.iuran.filter(x => x.id !== id);
+        simpanBasisData();
+        tampilkanTabelIuran();
+        tampilkanBeranda();
+        tampilkanNotifikasi('Catatan pembayaran iuran telah dihapus.');
+      });
+    }
+
+    function kirimBuktiIuranWA(id) {
+      const x = basisData.iuran.find(item => item.id === id);
+      if (!x) return;
+      const s = cariSantriDariId(x.santriId);
+      if (!s.wa) return tampilkanNotifikasi('Nomor WhatsApp orang tua belum tercatat pada data santri ini.', 'galat');
+
+      const wajibBayar = Math.max(0, x.tagihan - x.potongan);
+      const sisaTagihan = Math.max(0, wajibBayar - x.dibayar);
+      const teksStatus = sisaTagihan === 0 ? 'LUNAS' : `BELUM LUNAS (Sisa Tagihan: ${formatRupiah(sisaTagihan)})`;
+
+      const pesan = `*BUKTI PEMBAYARAN IURAN BULANAN*
+_${basisData.pengaturan.namaLembaga}_
+
+Assalamu'alaikum Warahmatullahi Wabarakatuh Bapak/Ibu *${s.ortu}*,
+Berikut kami sampaikan rincian pembayaran iuran belajar mengaji ananda *${s.nama}*:
+
+• Bulan / Tahun: *${x.bulan} ${x.tahun}*
+• Tagihan: ${formatRupiah(x.tagihan)}
+• Potongan: ${formatRupiah(x.potongan)}
+• Total Wajib Bayar: ${formatRupiah(wajibBayar)}
+• Jumlah Dibayar: *${formatRupiah(x.dibayar)}*
+• Status Pembayaran: *${teksStatus}*
+• Tanggal Bayar: ${formatTanggalIndonesia(x.tanggal)}
+• Metode Pembayaran: ${x.metode}
+• Catatan: ${x.catatan || '-'}
+
+Jazakumullahu khairan katsiran atas perhatian dan kerja sama Bapak/Ibu.
+Wassalamu'alaikum Warahmatullahi Wabarakatuh.`;
+
+      window.open(`https://wa.me/${s.wa}?text=${encodeURIComponent(pesan)}`, '_blank');
+    }
+
+    function tampilkanTabelIuran() {
+      const sBulan = document.getElementById('saring-iuran-bulan').value;
+      const sStatus = document.getElementById('saring-iuran-status').value;
+
+      const tersaring = basisData.iuran.filter(x => {
+        const wajib = Math.max(0, x.tagihan - x.potongan);
+        const lunas = x.dibayar >= wajib;
+        const cocokB = sBulan === 'SEMUA' || x.bulan === sBulan;
+        const cocokS = sStatus === 'SEMUA' || (sStatus === 'Lunas' && lunas) || (sStatus === 'Belum Lunas' && !lunas);
+        return cocokB && cocokS;
+      }).sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+
+      const isiTabel = document.getElementById('tabel-iuran-isi');
+      if (tersaring.length === 0) {
+        isiTabel.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada catatan pembayaran iuran.</td></tr>`;
+        return;
+      }
+
+      isiTabel.innerHTML = tersaring.map(x => {
+        const s = cariSantriDariId(x.santriId);
+        const wajib = Math.max(0, x.tagihan - x.potongan);
+        const sisa = Math.max(0, wajib - x.dibayar);
+        const lunas = sisa === 0;
+
+        return `
+          <tr class="hover:bg-krem-50">
+            <td class="py-3 px-3 font-semibold text-slate-800">${s.nama}</td>
+            <td class="py-3 px-3 text-xs font-semibold text-slate-700">${x.bulan} ${x.tahun}</td>
+            <td class="py-3 px-3 text-xs text-slate-600">
+              <div>Tagihan: ${formatRupiah(x.tagihan)}</div>
+              ${x.potongan > 0 ? `<div class="text-zamrud-600">Potongan: -${formatRupiah(x.potongan)}</div>` : ''}
+            </td>
+            <td class="py-3 px-3 font-bold text-slate-800 text-sm">${formatRupiah(x.dibayar)}</td>
+            <td class="py-3 px-3">
+              ${lunas
+                ? `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-zamrud-50 text-zamrud-700 border border-zamrud-200">Lunas</span>`
+                : `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">Belum Lunas (Sisa ${formatRupiah(sisa)})</span>`
+              }
+            </td>
+            <td class="py-3 px-3 text-xs text-slate-600 max-w-[200px]">
+              <div>${formatTanggalIndonesia(x.tanggal)} • <b>${x.metode}</b></div>
+              ${x.catatan ? `<div class="italic text-slate-500 mt-0.5">${x.catatan}</div>` : ''}
+            </td>
+            <td class="py-3 px-3 text-right whitespace-nowrap">
+              <button onclick="kirimBuktiIuranWA('${x.id}')" class="px-2.5 py-1.5 rounded-lg bg-zamrud-600 hover:bg-zamrud-700 text-white text-xs font-semibold mr-1" title="Kirim Bukti ke WhatsApp Orang Tua">
+                <i class="fa-brands fa-whatsapp"></i> Kirim WA
+              </button>
+              <button onclick="ubahIuran('${x.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold mr-1">
+                <i class="fa-solid fa-pen-to-square"></i> Ubah
+              </button>
+              <button onclick="hapusIuran('${x.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold">
+                <i class="fa-solid fa-trash"></i> Hapus
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ---------------------------------------------------------
+    // 10. LAPORAN BULANAN & LAPORAN KEPADA ORANG TUA (WA & CETAK)
+    // ---------------------------------------------------------
+    function pilihModeLaporan(mode) {
+      const divOrtu = document.getElementById('laporan-bagian-ortu');
+      const divBulanan = document.getElementById('laporan-bagian-bulanan');
+      const btnOrtu = document.getElementById('tombol-lap-ortu');
+      const btnBulanan = document.getElementById('tombol-lap-bulanan');
+
+      if (mode === 'ortu') {
+        divOrtu.classList.remove('hidden');
+        divBulanan.classList.add('hidden');
+        btnOrtu.classList.add('bg-zamrud-600', 'text-white', 'shadow-sm');
+        btnOrtu.classList.remove('text-slate-600', 'hover:bg-krem-100');
+        btnBulanan.classList.remove('bg-zamrud-600', 'text-white', 'shadow-sm');
+        btnBulanan.classList.add('text-slate-600', 'hover:bg-krem-100');
+        buatLaporanOrangTua();
+      } else {
+        divOrtu.classList.add('hidden');
+        divBulanan.classList.remove('hidden');
+        btnBulanan.classList.add('bg-zamrud-600', 'text-white', 'shadow-sm');
+        btnBulanan.classList.remove('text-slate-600', 'hover:bg-krem-100');
+        btnOrtu.classList.remove('bg-zamrud-600', 'text-white', 'shadow-sm');
+        btnOrtu.classList.add('text-slate-600', 'hover:bg-krem-100');
+        buatLaporanBulananKelas();
+      }
+    }
+
+    let pesanWAOrangTuaSaatIni = '';
+    let nomorWAOrangTuaSaatIni = '';
+
+    function buatLaporanOrangTua() {
+      const santriId = document.getElementById('lap-ortu-santri').value;
+      const cakupan = document.getElementById('lap-ortu-cakupan').value;
+      const bulanAngka = document.getElementById('lap-ortu-bulan').value;
+      const tahun = document.getElementById('lap-ortu-tahun').value;
+      const wadah = document.getElementById('kartu-laporan-ortu');
+
+      if (!santriId) {
+        wadah.innerHTML = `<div class="text-center py-8 text-slate-400">Silakan tambahkan data santri terlebih dahulu.</div>`;
+        return;
+      }
+
+      const s = cariSantriDariId(santriId);
+      const awalanTB = `${tahun}-${bulanAngka}`;
+      const namaBulan = NAMA_BULAN[parseInt(bulanAngka, 10) - 1] || '';
+
+      // Kehadiran bulan tersebut
+      const daftarAbs = basisData.absensi.filter(a => a.santriId === santriId && a.tanggal.startsWith(awalanTB));
+      const hadir = daftarAbs.filter(a => a.keterangan === 'Hadir').length;
+      const izin = daftarAbs.filter(a => a.keterangan === 'Izin').length;
+      const sakit = daftarAbs.filter(a => a.keterangan === 'Sakit').length;
+
+      // Setoran bulan tersebut
+      const daftarIqr = basisData.setoranIqro.filter(x => x.santriId === santriId && x.tanggal.startsWith(awalanTB));
+      const daftarThs = basisData.setoranTahsin.filter(x => x.santriId === santriId && x.tanggal.startsWith(awalanTB));
+      const daftarThf = basisData.setoranTahfiz.filter(x => x.santriId === santriId && x.tanggal.startsWith(awalanTB));
+
+      // Status Iuran bulan tersebut
+      const daftarIur = basisData.iuran.filter(x => x.santriId === santriId && x.bulan === namaBulan && String(x.tahun) === String(tahun));
+      let teksStatusIuran = 'Belum ada catatan pembayaran bulan ini';
+      if (daftarIur.length > 0) {
+        const totalWajib = daftarIur.reduce((acc, c) => acc + Math.max(0, c.tagihan - c.potongan), 0);
+        const totalBayar = daftarIur.reduce((acc, c) => acc + c.dibayar, 0);
+        teksStatusIuran = totalBayar >= totalWajib
+          ? `Lunas (${formatRupiah(totalBayar)})`
+          : `Belum Lunas — Sisa Tagihan ${formatRupiah(totalWajib - totalBayar)}`;
+      }
+
+      let htmlSetoran = '';
+      let teksWASetoran = '';
+
+      if (daftarIqr.length > 0) {
+        htmlSetoran += `
+          <div class="space-y-2">
+            <h5 class="text-xs font-bold uppercase tracking-wider text-zamrud-700">Perkembangan Iqro 1-6 (${daftarIqr.length} Kali Setoran)</h5>
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-krem-100 border-b border-slate-200 text-slate-600">
+                  <tr>
+                    <th class="py-2 px-3">Tanggal & Pertemuan</th>
+                    <th class="py-2 px-3">Jilid & Halaman</th>
+                    <th class="py-2 px-3">Materi Bacaan</th>
+                    <th class="py-2 px-3">Nilai (KKM 70)</th>
+                    <th class="py-2 px-3">Status & Catatan</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${daftarIqr.map(x => `
+                    <tr>
+                      <td class="py-2 px-3">${formatTanggalIndonesia(x.tanggal)} (Ke-${x.pertemuan})</td>
+                      <td class="py-2 px-3 font-semibold">${x.jilid} — ${x.halaman}</td>
+                      <td class="py-2 px-3">${x.materi}</td>
+                      <td class="py-2 px-3 font-bold">${x.nilai}</td>
+                      <td class="py-2 px-3"><b>${x.status}</b>. <span class="italic text-slate-600">${x.catatan || ''}</span></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        const terbaru = daftarIqr[0];
+        teksWASetoran += `\n*Perkembangan Iqro 1-6 (${daftarIqr.length} kali setoran):*\n• Setoran Terakhir (${formatTanggalIndonesia(terbaru.tanggal)}): ${terbaru.jilid} (${terbaru.halaman})\n• Materi: ${terbaru.materi}\n• Nilai: ${terbaru.nilai} (${terbaru.status})\n• Catatan Ustadz/Ustadzah: _"${terbaru.catatan || 'Alhamdulillah baik'}"_\n`;
+      }
+
+      if (daftarThs.length > 0) {
+        htmlSetoran += `
+          <div class="space-y-2">
+            <h5 class="text-xs font-bold uppercase tracking-wider text-sky-700">Perkembangan Tahsin (${daftarThs.length} Kali Setoran)</h5>
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-krem-100 border-b border-slate-200 text-slate-600">
+                  <tr>
+                    <th class="py-2 px-3">Tanggal & Pertemuan</th>
+                    <th class="py-2 px-3">Materi Bacaan</th>
+                    <th class="py-2 px-3">Rincian Nilai</th>
+                    <th class="py-2 px-3">Nilai Akhir</th>
+                    <th class="py-2 px-3">Status & Catatan</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${daftarThs.map(x => `
+                    <tr>
+                      <td class="py-2 px-3">${formatTanggalIndonesia(x.tanggal)} (Ke-${x.pertemuan})</td>
+                      <td class="py-2 px-3 font-semibold">${x.materi}</td>
+                      <td class="py-2 px-3">Makhraj: ${x.makhraj}, Tajwid: ${x.tajwid}, Lancar: ${x.kelancaran}</td>
+                      <td class="py-2 px-3 font-bold">${x.nilai}</td>
+                      <td class="py-2 px-3"><b>${x.status}</b>. <span class="italic text-slate-600">${x.catatan || ''}</span></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        const terbaru = daftarThs[0];
+        teksWASetoran += `\n*Perkembangan Tahsin (${daftarThs.length} kali setoran):*\n• Materi Terakhir (${formatTanggalIndonesia(terbaru.tanggal)}): ${terbaru.materi}\n• Nilai Akhir: ${terbaru.nilai} (Makhraj: ${terbaru.makhraj}, Tajwid: ${terbaru.tajwid}, Kelancaran: ${terbaru.kelancaran})\n• Status: ${terbaru.status}\n• Catatan Ustadz/Ustadzah: _"${terbaru.catatan || 'Alhamdulillah baik'}"_\n`;
+      }
+
+      if (daftarThf.length > 0) {
+        htmlSetoran += `
+          <div class="space-y-2">
+            <h5 class="text-xs font-bold uppercase tracking-wider text-amber-700">Setoran Tahfiz Juz 1-30 (${daftarThf.length} Kali Setoran)</h5>
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-krem-100 border-b border-slate-200 text-slate-600">
+                  <tr>
+                    <th class="py-2 px-3">Tanggal</th>
+                    <th class="py-2 px-3">Juz, Surah & Ayat</th>
+                    <th class="py-2 px-3">Penilaian</th>
+                    <th class="py-2 px-3">Status</th>
+                    <th class="py-2 px-3">Catatan Ustadz/Ustadzah</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${daftarThf.map(x => `
+                    <tr>
+                      <td class="py-2 px-3">${formatTanggalIndonesia(x.tanggal)}</td>
+                      <td class="py-2 px-3 font-semibold">Juz ${x.juz} • ${x.surah} (Ayat ${x.ayatAwal}-${x.ayatAkhir})</td>
+                      <td class="py-2 px-3">Makhraj: ${x.makhraj}, Tajwid: ${x.tajwid}, Lancar: ${x.kelancaran}</td>
+                      <td class="py-2 px-3 font-bold">${x.status}</td>
+                      <td class="py-2 px-3 italic text-slate-600">${x.catatan || '-'}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        const terbaru = daftarThf[0];
+        teksWASetoran += `\n*Perkembangan Tahfiz (${daftarThf.length} kali setoran):*\n• Hafalan Terakhir (${formatTanggalIndonesia(terbaru.tanggal)}): Juz ${terbaru.juz}, ${terbaru.surah} Ayat ${terbaru.ayatAwal}-${terbaru.ayatAkhir}\n• Status Hafalan: ${terbaru.status}\n• Catatan Ustadz/Ustadzah: _"${terbaru.catatan || 'Alhamdulillah baik'}"_\n`;
+      }
+
+      if (!htmlSetoran) {
+        htmlSetoran = `<div class="p-4 rounded-xl bg-krem-50 border border-krem-200 text-xs text-slate-500 text-center">Belum ada catatan setoran pada bulan ${namaBulan} ${tahun}.</div>`;
+        teksWASetoran = `\n• Catatan Setoran: Belum ada setoran tercatat pada periode ini.\n`;
+      }
+
+      // Susun pesan WhatsApp (Harian atau Bulanan)
+      nomorWAOrangTuaSaatIni = s.wa;
+      if (cakupan === 'HARIAN') {
+        pesanWAOrangTuaSaatIni = `*LAPORAN HARIAN SETORAN MENGAJI*
+_${basisData.pengaturan.namaLembaga}_
+
+Assalamu'alaikum Warahmatullahi Wabarakatuh Bapak/Ibu *${s.ortu}*,
+Berikut kami sampaikan laporan hasil mengaji ananda *${s.nama}* (${s.program}):
+${teksWASetoran}
+Semoga Allah Subhanahu Wa Ta'ala senantiasa memudahkan ananda dalam mempelajari dan menghafal Al-Qur'an. Aamiin.
+Wassalamu'alaikum Warahmatullahi Wabarakatuh.`;
+      } else {
+        pesanWAOrangTuaSaatIni = `*LAPORAN PERKEMBANGAN BULANAN SANTRI*
+_${basisData.pengaturan.namaLembaga}_
+Periode: *${namaBulan} ${tahun}*
+
+Assalamu'alaikum Warahmatullahi Wabarakatuh Bapak/Ibu *${s.ortu}*,
+Berikut kami sampaikan laporan perkembangan belajar Al-Qur'an ananda:
+
+• Nama Santri: *${s.nama}*
+• Program: ${s.program}
+• Jadwal: ${s.jadwal} (${s.waktu})
+
+*Rekap Kehadiran (${namaBulan} ${tahun}):*
+• Hadir: ${hadir} hari | Izin: ${izin} | Sakit: ${sakit}
+${teksWASetoran}
+*Status Pembayaran Iuran (${namaBulan} ${tahun}):*
+• ${teksStatusIuran}
+
+Semoga Allah Subhanahu Wa Ta'ala senantiasa memberkahi langkah ananda menjadi generasi Qur'ani yang berakhlak mulia. Aamiin.
+Wassalamu'alaikum Warahmatullahi Wabarakatuh.`;
+      }
+
+      wadah.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-zamrud-700">${basisData.pengaturan.namaLembaga}</div>
+            <h3 class="text-xl font-bold text-slate-800 mt-0.5">Laporan Perkembangan Santri — ${namaBulan} ${tahun}</h3>
+            <p class="text-xs text-slate-500">${basisData.pengaturan.alamatLembaga}</p>
+          </div>
+          <div class="flex flex-wrap gap-2 sembunyi-saat-cetak">
+            <button onclick="bukaWAOrangTua()" class="px-4 py-2.5 rounded-xl bg-zamrud-600 hover:bg-zamrud-700 text-white text-sm font-semibold shadow-sm flex items-center gap-2 transition">
+              <i class="fa-brands fa-whatsapp text-lg"></i> Kirim Laporan via WhatsApp
+            </button>
+            <button onclick="cetakElemen('kartu-laporan-ortu')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold flex items-center gap-2 transition">
+              <i class="fa-solid fa-print"></i> Cetak / Simpan PDF
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-krem-50 p-4 rounded-xl border border-krem-200 text-sm">
+          <div>
+            <span class="text-xs text-slate-500 block">Nama Santri</span>
+            <strong class="text-slate-800">${s.nama}</strong>
+            <span class="text-xs text-slate-600 block mt-0.5">Orang Tua: ${s.ortu} (+${s.wa})</span>
+          </div>
+          <div>
+            <span class="text-xs text-slate-500 block">Program & Jadwal</span>
+            <strong class="text-zamrud-700">${s.program}</strong>
+            <span class="text-xs text-slate-600 block mt-0.5">${s.jadwal} • ${s.waktu}</span>
+          </div>
+          <div>
+            <span class="text-xs text-slate-500 block">Kehadiran & Status Iuran</span>
+            <strong class="text-slate-800">Hadir: ${hadir} | Izin: ${izin} | Sakit: ${sakit}</strong>
+            <span class="text-xs text-slate-600 block mt-0.5">Iuran: <b>${teksStatusIuran}</b></span>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          ${htmlSetoran}
+        </div>
+      `;
+    }
+
+    function bukaWAOrangTua() {
+      if (!nomorWAOrangTuaSaatIni) {
+        return tampilkanNotifikasi('Nomor WhatsApp orang tua belum diisi pada data santri ini.', 'galat');
+      }
+      window.open(`https://wa.me/${nomorWAOrangTuaSaatIni}?text=${encodeURIComponent(pesanWAOrangTuaSaatIni)}`, '_blank');
+    }
+
+    function buatLaporanBulananKelas() {
+      const bulanAngka = document.getElementById('lap-bulanan-bulan').value;
+      const tahun = document.getElementById('lap-bulanan-tahun').value;
+      const sProgram = document.getElementById('lap-bulanan-program').value;
+      const wadah = document.getElementById('laporan-bulanan-siap-cetak');
+
+      const awalanTB = `${tahun}-${bulanAngka}`;
+      const namaBulan = NAMA_BULAN[parseInt(bulanAngka, 10) - 1] || '';
+
+      const daftarSantri = basisData.santri.filter(s => sProgram === 'SEMUA' || s.program === sProgram);
+
+      if (daftarSantri.length === 0) {
+        wadah.innerHTML = `<div class="text-center py-8 text-slate-400">Tidak ada data santri untuk penyaringan yang dipilih.</div>`;
+        return;
+      }
+
+      const barisHtml = daftarSantri.map((s, idx) => {
+        const abs = basisData.absensi.filter(a => a.santriId === s.id && a.tanggal.startsWith(awalanTB));
+        const h = abs.filter(a => a.keterangan === 'Hadir').length;
+        const i = abs.filter(a => a.keterangan === 'Izin').length;
+        const sk = abs.filter(a => a.keterangan === 'Sakit').length;
+
+        const iqr = basisData.setoranIqro.filter(x => x.santriId === s.id && x.tanggal.startsWith(awalanTB));
+        const ths = basisData.setoranTahsin.filter(x => x.santriId === s.id && x.tanggal.startsWith(awalanTB));
+        const thf = basisData.setoranTahfiz.filter(x => x.santriId === s.id && x.tanggal.startsWith(awalanTB));
+        const totalSetoran = iqr.length + ths.length + thf.length;
+
+        let capaianTerakhir = '-';
+        if (s.program === 'Iqro 1-6' && iqr.length > 0) {
+          capaianTerakhir = `${iqr[0].jilid} (${iqr[0].halaman}) • Nilai: ${iqr[0].nilai}`;
+        } else if (s.program === 'Tahsin' && ths.length > 0) {
+          capaianTerakhir = `${ths[0].materi} • Nilai: ${ths[0].nilai}`;
+        } else if (s.program === 'Tahfiz Juz 1-30' && thf.length > 0) {
+          capaianTerakhir = `Juz ${thf[0].juz} ${thf[0].surah} (Ayat ${thf[0].ayatAwal}-${thf[0].ayatAkhir})`;
+        } else if (iqr.length > 0) {
+          capaianTerakhir = `${iqr[0].jilid} (${iqr[0].halaman})`;
+        } else if (ths.length > 0) {
+          capaianTerakhir = `${ths[0].materi}`;
+        } else if (thf.length > 0) {
+          capaianTerakhir = `Juz ${thf[0].juz} ${thf[0].surah}`;
+        }
+
+        const iur = basisData.iuran.filter(x => x.santriId === s.id && x.bulan === namaBulan && String(x.tahun) === String(tahun));
+        let statusIuran = '<span class="text-slate-400">Belum Ada Catatan</span>';
+        if (iur.length > 0) {
+          const wajib = iur.reduce((a, c) => a + Math.max(0, c.tagihan - c.potongan), 0);
+          const bayar = iur.reduce((a, c) => a + c.dibayar, 0);
+          statusIuran = bayar >= wajib
+            ? `<span class="text-zamrud-700 font-bold">Lunas</span>`
+            : `<span class="text-rose-600 font-bold">Belum Lunas (Sisa ${formatRupiah(wajib - bayar)})</span>`;
+        }
+
+        return `
+          <tr class="border-b border-slate-100">
+            <td class="py-2.5 px-3 text-xs text-slate-500">${idx + 1}</td>
+            <td class="py-2.5 px-3 font-semibold text-slate-800 text-xs">${s.nama}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-600">${s.program}</td>
+            <td class="py-2.5 px-3 text-xs text-center font-medium">Hadir: ${h} | Izin: ${i} | Sakit: ${sk}</td>
+            <td class="py-2.5 px-3 text-xs text-center font-bold text-zamrud-700">${totalSetoran} kali</td>
+            <td class="py-2.5 px-3 text-xs text-slate-700">${capaianTerakhir}</td>
+            <td class="py-2.5 px-3 text-xs">${statusIuran}</td>
+          </tr>
+        `;
+      }).join('');
+
+      wadah.innerHTML = `
+        <div class="border-b border-slate-200 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-zamrud-700">${basisData.pengaturan.namaLembaga}</div>
+            <h3 class="text-lg font-bold text-slate-800">Laporan Rekapitulasi Bulanan Santri — ${namaBulan} ${tahun}</h3>
+            <p class="text-xs text-slate-500">Program: ${sProgram === 'SEMUA' ? 'Semua Program' : sProgram}</p>
+          </div>
+          <div class="text-xs text-slate-500">Dicetak pada: ${formatTanggalIndonesia(ambilTanggalHariIni())}</div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-krem-100 border-y border-slate-300 text-xs font-bold text-slate-700 uppercase">
+                <th class="py-2.5 px-3">No</th>
+                <th class="py-2.5 px-3">Nama Santri</th>
+                <th class="py-2.5 px-3">Program</th>
+                <th class="py-2.5 px-3 text-center">Kehadiran</th>
+                <th class="py-2.5 px-3 text-center">Jumlah Setoran</th>
+                <th class="py-2.5 px-3">Capaian Terakhir</th>
+                <th class="py-2.5 px-3">Status Iuran</th>
+              </tr>
+            </thead>
+            <tbody>${barisHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function cetakElemen(idElemen) {
+      const sumber = document.getElementById(idElemen);
+      const areaCetak = document.getElementById('area-cetak');
+      if (!sumber || !areaCetak) return;
+      areaCetak.innerHTML = sumber.innerHTML;
+      areaCetak.classList.remove('hidden');
+      window.print();
+      areaCetak.classList.add('hidden');
+    }
+
+    // ---------------------------------------------------------
+    // 11. INISIALISASI & PENYEGARAN SEMUA TAMPILAN
+    // ---------------------------------------------------------
+    function segarkanSemuaTampilan() {
+      isiPilihanPengaturan();
+      isiDropdownSantri();
+      tampilkanBeranda();
+      tampilkanTabelSantri();
+      muatDaftarAbsensiMassal();
+      tampilkanRiwayatAbsensi();
+      tampilkanTabelIqro();
+      tampilkanTabelTahsin();
+      tampilkanTabelTahfiz();
+      tampilkanTabelIuran();
+      tampilkanPengaturan();
+      buatLaporanOrangTua();
+      buatLaporanBulananKelas();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const hariIni = ambilTanggalHariIni();
+      const [tahunStr, bulanStr] = hariIni.split('-');
+
+      // Isi tanggal awal pada semua formulir
+      document.getElementById('santri-tgl-gabung').value = hariIni;
+      document.getElementById('absensi-tanggal').value = hariIni;
+      document.getElementById('satuan-absensi-tanggal').value = hariIni;
+      document.getElementById('iqro-tanggal').value = hariIni;
+      document.getElementById('tahsin-tanggal').value = hariIni;
+      document.getElementById('tahfiz-tanggal').value = hariIni;
+      document.getElementById('iuran-tanggal').value = hariIni;
+
+      // Isi bulan & tahun bawaan pada Iuran dan Laporan
+      const indeksBulan = parseInt(bulanStr, 10) - 1;
+      document.getElementById('iuran-bulan').value = NAMA_BULAN[indeksBulan];
+      document.getElementById('iuran-tahun').value = tahunStr;
+      document.getElementById('iuran-tagihan').value = basisData.pengaturan.iuranBawaan || 100000;
+      document.getElementById('iuran-dibayar').value = basisData.pengaturan.iuranBawaan || 100000;
+      hitungRingkasanIuran();
+
+      document.getElementById('lap-ortu-bulan').value = bulanStr;
+      document.getElementById('lap-ortu-tahun').value = tahunStr;
+      document.getElementById('lap-bulanan-bulan').value = bulanStr;
+      document.getElementById('lap-bulanan-tahun').value = tahunStr;
+
+      segarkanSemuaTampilan();
+    });
+  </script>
+</body>
+</html>
+```
